@@ -304,7 +304,8 @@ var V = {
       box('attivita', daFare.length, 'controlli da fare', 'previsti entro quest\'ora', true) + box('attivita', att.length, 'attività aperte', scadute.length ? plur(scadute.length, 'scaduta', 'scadute') : 'nessuna scaduta', scadute.length > 0) +
       box('remind', rem.length, 'remind per domani', 'servizi, visite e reformer', true) + '</div>';
     h += '<div class="panels"><div class="sec"><h4>Controlli di oggi</h4>' + (D.controlli ? (co.length ? co.map(rigaControllo).join('') : '<p class="lead">Per oggi il foglio non prevede controlli.</p>') : '<p class="lead">File non letto.</p>') + src('controlli') + '</div>';
-    h += '<div class="sec"><h4>Oggi in turno</h4>' + (tutti === null ? '<p class="lead">File non letto.</p>' : tutti.length ? tutti.map(function (x) { return '<div class="row"><span class="t">' + x.o[0] + '</span><div class="d"><b>' + esc(x.p.nome) + '</b><small>' + esc(x.p.ruolo) + ' · fino alle ' + x.o[1] + '</small></div></div>'; }).join('') : '<p class="lead">Nessuno.</p>') + src('turni') + '</div></div>';
+    var cal = D.calendario ? D.calendario.filter(function (e) { return !e.routine; }) : null, calErr = (D.errori || []).filter(function (e) { return e.fonte === 'calendario'; })[0];
+    h += '<div class="sec"><h4>Appuntamenti di oggi</h4>' + (cal === null ? '<p class="lead">' + esc(calErr ? calErr.errore : 'Calendario non letto.') + '</p>' : cal.length ? cal.map(function (e) { return '<div class="row"><span class="t">' + (e.ora || 'giorno') + '</span><div class="d"><b>' + esc(e.titolo) + '</b>' + (e.fine ? '<small>fino alle ' + e.fine + '</small>' : '') + '</div></div>'; }).join('') : '<p class="lead">Oggi in calendario non ci sono appuntamenti.</p>') + src('calendario') + '</div></div>';
     return h;
   },
   accessi: function () {
