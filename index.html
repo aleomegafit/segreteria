@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omega Segreteria</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Menu laterale per ambiti, a destra una maschera alla volta. Blu Omega per struttura, oro solo per il ritmo del turno. */
+:root{
+  --bg:#f3f5f8; --card:#ffffff; --fg:#17243a; --muted:#5d6b80; --line:#d9dfe8;
+  --navy:#1f3a5f; --on-navy:#ffffff; --gold:#f2b705; --ok:#1d7a4f; --ok-bg:#e2f3ea;
+  --warn:#8a5000; --warn-bg:#fdf0d2; --bad:#b3261e; --bad-bg:#fbe4e2; --soft:#e9edf3;
+  --socio:#1f5fa8; --ospite:#7a3fa0; --giorn:#b34d00;
+  --display:"Space Grotesk","Segoe UI",sans-serif; --body:"Inter","Segoe UI",Arial,sans-serif; color-scheme:light
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#0f1622; --card:#182233; --fg:#e8edf5; --muted:#9aa8bd; --line:#2b3950;
+  --navy:#2a4a78; --ok:#5fd09a; --ok-bg:#16382a; --warn:#f0c060; --warn-bg:#3d3013;
+  --bad:#ff8a80; --bad-bg:#44201d; --soft:#22304a; color-scheme:dark } }
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--body)}
+header.top{background:var(--navy);color:var(--on-navy);border-bottom:4px solid var(--gold);padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-family:var(--display);font-size:20px;margin:0;flex:1 1 220px}
+h1 small{display:block;font:400 12.5px var(--body);opacity:.85}
+.who{font-size:13px}.who b{font-family:var(--display);font-size:15px}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1340px;margin:0 auto}
+nav.side{padding:14px 10px 40px;border-right:1px solid var(--line);background:var(--card);min-height:calc(100vh - 70px)}
+nav.side h3{font:600 13px var(--display);color:var(--muted);margin:16px 10px 4px}
+nav.side a{display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:var(--fg);font-weight:500;font-size:14px;padding:7px 10px;border-radius:8px}
+nav.side a:hover{background:var(--soft)}
+nav.side a[aria-current="page"]{background:var(--navy);color:var(--on-navy);font-weight:600}
+.n{background:var(--bad);color:#fff;border-radius:99px;padding:0 7px;font-size:11.5px;font-weight:600;align-self:center}
+main{padding:16px 16px 60px;display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (max-width:820px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  nav.side{display:flex;gap:4px;overflow-x:auto;min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:6px 10px}
+  nav.side h3{flex:none;margin:0 0 0 8px;align-self:center}
+  nav.side a{flex:none;white-space:nowrap}
+}
+.demo{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px}
+.title{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.title h2{font-family:var(--display);font-size:22px;margin:0}
+.title span{color:var(--muted);font-size:13.5px}
+h4{font-family:var(--display);font-size:16px;margin:0 0 10px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+p.lead{margin:0 0 10px;color:var(--muted);font-size:13.5px;max-width:75ch}
+.src{font-size:12px;color:var(--muted);margin:10px 0 0}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+h4 + .row, .row.primo{border-top:0}
+.row .t{font-variant-numeric:tabular-nums;font-weight:600;min-width:48px;color:var(--muted)}
+.row .d{flex:1 1 180px;min-width:0}
+.row .d small{display:block;color:var(--muted);font-size:12.5px}
+.row.done .d b{text-decoration:line-through;color:var(--muted);font-weight:500}
+.row.late .t{color:var(--bad)}
+.pill{font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+button.b{font:600 13.5px var(--body);border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:var(--on-navy);padding:8px 14px;cursor:pointer;white-space:nowrap}
+button.b.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+button.b.okb{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+button.b.sm{padding:5px 10px;font-size:12.5px}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:end}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);min-width:0}
+.form label.largo{grid-column:1/-1}
+label.ck{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:7px;color:var(--fg)!important;font-size:14px!important;cursor:pointer;min-height:38px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ok);margin:0;flex:none}
+.in{font:15px var(--body);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;width:100%;min-height:38px}
+textarea.in{min-height:66px;resize:vertical}
+.in.num{width:76px;text-align:center;font-variant-numeric:tabular-nums}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:8px 12px;font-size:13.5px;font-weight:500;margin-top:10px}
+.msg{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-size:18px;cursor:pointer}
+.step b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);border-radius:8px;padding:6px 11px;background:var(--card);color:var(--fg);font:500 13.5px var(--body);cursor:pointer;font-variant-numeric:tabular-nums;text-align:left}
+.chip small{display:block;color:var(--muted);font-size:12px}
+.chip[aria-pressed="true"]{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.85}
+.liberi{margin-top:12px;display:grid;gap:8px}
+.liberi .op{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.liberi .op > b{min-width:76px}
+.tw{overflow-x:auto}
+.tw td:last-child:has(button){position:sticky;right:0;background:var(--card);white-space:nowrap}
+.tw tr.alert td:last-child:has(button){background:var(--bad-bg)}
+.tw td>.b+.b{margin-left:4px}
+td .azioni{margin-top:0}
+.pill+.azioni{margin-top:6px}
+.azioni{display:grid;gap:5px;justify-items:start;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+th{color:var(--muted);font-weight:600;border-top:0}
+td.nota{white-space:normal;min-width:150px;max-width:260px}
+td.r,th.r{text-align:right}
+td.vuoto{color:var(--muted)}
+tr.alert td{background:var(--bad-bg)}
+/* Oggi: ritmo del turno */
+.ritmo{background:var(--navy);color:var(--on-navy);border-radius:12px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;align-items:center}
+.ritmo .grande{font:700 46px/1 var(--display);font-variant-numeric:tabular-nums;grid-row:span 2}
+.ritmo .grande small{font-size:20px;font-weight:500;opacity:.8}
+.ritmo strong{font:700 19px var(--display)}
+.ritmo p{margin:0;font-size:14px;opacity:.92}
+.pista{grid-column:1/-1;position:relative;height:14px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:10px}
+.pista i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--gold);transition:width .35s}
+.pista u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--on-navy);border-radius:2px}
+.legenda{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:12.5px;opacity:.9}
+@media (prefers-reduced-motion:reduce){.pista i{transition:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:1px;text-decoration:none;color:var(--fg)}
+a.box:hover{border-color:var(--navy)}
+.box b{font:700 28px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.box span{font-size:13.5px}.box small{font-size:12.5px;color:var(--muted)}
+.box.zero b{color:var(--ok)} .box.urg b{color:var(--bad)}
+.sett{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.sett div{background:var(--soft);border-radius:8px;padding:8px 4px;text-align:center;font-size:12.5px}
+.sett b{display:block;font:700 16px var(--display);font-variant-numeric:tabular-nums}
+.sett .pieno{background:var(--ok-bg);color:var(--ok)} .sett .ora{outline:2px solid var(--gold)} .sett .poi{background:transparent;color:var(--muted)}
+/* Accessi */
+.tipo{display:inline-block;min-width:148px;text-align:center;font:700 16px var(--display);color:#fff;border-radius:8px;padding:8px 10px}
+.tipo.socio{background:var(--socio)} .tipo.ospite{background:var(--ospite)} .tipo.giornaliero{background:var(--giorn)}
+.conta{display:flex;flex-wrap:wrap;gap:10px}
+.conta button{flex:1 1 150px;border:0;border-radius:10px;padding:12px;color:#fff;font:600 14px var(--body);cursor:pointer;text-align:left}
+.conta button b{display:block;font:700 30px/1.1 var(--display)}
+.conta button[aria-pressed="false"]{opacity:.45}
+iframe.asc{width:100%;border:1px solid var(--line);border-radius:10px;background:#f5f7fb;display:block;min-height:900px}
+/* Comunicazione */
+.posta{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:700px){.posta{grid-template-columns:minmax(0,1fr)}}
+.voce{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg);font:14px var(--body);padding:10px;cursor:pointer;border-radius:0}
+.voce:first-child{border-top:0}
+.voce[aria-pressed="true"]{background:var(--soft)}
+.voce b{display:flex;justify-content:space-between;gap:8px}.voce small{color:var(--muted)}
+.fumetti{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.fumetti p{margin:0;padding:8px 12px;border-radius:10px;background:var(--soft);max-width:82%;align-self:flex-start;font-size:14px;overflow-wrap:anywhere}
+.fumetti p.io{background:var(--ok-bg);align-self:flex-end}
+.fumetti small{display:block;color:var(--muted);font-size:11.5px}
+.testo{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--fg);color:var(--bg);padding:9px 18px;border-radius:99px;font-size:13.5px;z-index:5;max-width:90vw}
+/* Conferma e torna indietro */
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0;margin:-6px 0 -8px}
+.barra button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);padding:20px;width:min(460px,calc(100vw - 24px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(10,18,32,.55)}
+dialog h3{font:700 19px var(--display);margin:0 0 12px}
+dialog dl{margin:0 0 14px}
+dialog dl div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+dialog dt{color:var(--muted);font-size:13.5px} dialog dd{margin:0;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.avviso{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:13.5px;font-weight:600}
+dialog .src{margin:0 0 12px}
+button.b.male{background:var(--bad);border-color:var(--bad);color:#fff}
+@media (prefers-color-scheme: dark){button.b.male{color:#2a0d0a}}
+
+.tel{font-variant-numeric:tabular-nums;color:var(--muted,#5b6b78);white-space:nowrap}
+iframe#sost{height:calc(100vh - 230px);min-height:480px;background:#f2f6f8}
+/* Turni: una riga a persona, una colonna al giorno; oggi in evidenza */
+.turni th,.turni td{text-align:center;padding:8px 6px}.turni th:first-child,.turni td:first-child{text-align:left;white-space:nowrap}
+.turni th small{display:block;font-weight:400;color:var(--muted)}
+.turni .oggi{background:var(--soft)}
+.tn{display:inline-block;min-width:34px;padding:3px 8px;border-radius:6px;font:600 12.5px var(--body)}
+.tn.m{background:var(--ok-bg);color:var(--ok)}.tn.p{background:var(--warn-bg);color:var(--warn)}.tn.mp{background:var(--navy);color:var(--on-navy)}
+.turni tr.io td:first-child{font-weight:600}
+/* Entrata, email del mattino, registro */
+#entra{border:0;border-radius:12px;padding:22px;width:min(380px,calc(100% - 24px));background:var(--card);color:var(--fg)}
+#entra::backdrop{background:var(--navy)}
+#entra h3{margin:0 0 6px;font:700 20px var(--display)}#entra label{display:block;margin-top:12px;font-size:13px;color:var(--muted)}#entra .in{width:100%;margin-top:4px}#entra .btns{margin-top:16px}
+.who .esci,.who .esci:hover{margin-left:10px;background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.lettera{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:16px 18px;max-width:72ch;background:var(--bg)}
+.lettera h3{margin:6px 0 0;font:700 18px var(--display)}.lettera h4{margin-bottom:4px}
+ul.mail{margin:0;padding-left:18px}ul.mail li{margin:3px 0;font-size:14px}
+.turni small.or{display:block;margin-top:3px;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.turni.orari td,.turni.orari th{padding:6px 10px}.turni.orari tr+tr th{padding-top:14px}
+
+/* aggiunte della versione collegata */
+table.turni td,table.turni th{text-align:center} table.turni td:first-child{text-align:left}
+.sec a{color:var(--socio)} a.b{color:var(--on-navy)} a.b.ghost{color:var(--fg)}
+.who .b{margin-left:4px}
+.luce{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.luce.ok{background:var(--ok)}.luce.warn{background:#e08a00}.luce.bad{background:var(--bad)}
+.manca{font-size:12.5px}.manca.ok{color:var(--muted)}.manca.warn{color:var(--warn)}.manca.bad{color:var(--bad)}
+.chips .pill{font-size:12.5px;padding:4px 10px}
+</style>
+</head><body>
+<header class="top"><h1>Omega Segreteria<small>Dati veri, letti dai fogli del club</small></h1><div class="who"></div></header>
+<div class="shell">
+  <nav class="side" id="nav" aria-label="Maschere"></nav>
+  <main><div class="barra" id="barra"></div><div id="view" style="display:contents"></div></main>
+</div>
+<dialog id="entra" aria-label="Entrata nel pannello"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+// ===== Omega Segreteria · pagina collegata ai dati veri =====
+var SEDE = /[?&]sede=ARG/i.test(location.search) ? 'ARG' : 'SP', NOME_SEDE = SEDE === 'ARG' ? 'Largo Argentina' : 'San Pietro'; document.title = 'Omega Segreteria · ' + NOME_SEDE;
+var PROGRAMMA = 'https://script.google.com/macros/s/AKfycbxHZoIfmRej5dUicuJtsgcmyOmnzizLyLweG-_RgchzQo4F9NiWBdXBSHPT2X6V3YCY/exec';   // vuoto = pagina servita da Google; nella pagina esterna qui c'è l'indirizzo …/exec
+var OCCUPATO = false, ME = null, D = null, VISTA = 'oggi', CARICA = false, ULTIMO = 0, FERMO = null, U = { ref: '', regG: '', regT: 'uso', chiudi: null, posData: '' };
+var MENU = [
+  ['', [['oggi', 'Oggi']]],
+  ['Banco', [['accessi', 'Accessi'], ['ospiti', 'Ospiti di oggi'], ['attivita', 'Controlli e attività'], ['asciugamani', 'Asciugamani']]],
+  ['Servizi', [['servizi', 'Prenotazioni servizi'], ['visite', 'Visite mediche'], ['reformer', 'Reformer'], ['remind', 'Remind']]],
+  ['Backoffice', [['inventari', 'Inventari'], ['pos', 'Chiusura POS'], ['turni', 'Turni'], ['sostituzioni', 'Sostituzioni']]]];
+var MENU_DIR = ['Direzione', [['verifica', 'Verifica dei file'], ['registro', 'Registro'], ['persone', 'Persone e password'], ['email', 'Email del mattino']]];
+var TIT = {}; MENU.concat([MENU_DIR]).forEach(function (g) { g[1].forEach(function (m) { TIT[m[0]] = m[1]; }); });
+
+// ---------- utilità ----------
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function due(n) { return ('0' + n).slice(-2); }
+function iso(d) { return d.getFullYear() + '-' + due(d.getMonth() + 1) + '-' + due(d.getDate()); }
+function dt(g) { return new Date(g + 'T12:00:00'); }
+function piu(g, n) { var x = dt(g); x.setDate(x.getDate() + n); return iso(x); }
+function oggi() { return iso(new Date()); }
+function adessoMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function minuti(h) { var p = h.split(':'); return +p[0] * 60 + +p[1]; }
+var GG = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], GGL = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'], MM = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+function gm(g) { return dt(g).getDate() + ' ' + MM[dt(g).getMonth()]; }
+function quando(g) { return g === oggi() ? 'oggi' : g === piu(oggi(), 1) ? 'domani' : GG[dt(g).getDay()] + ' ' + gm(g); }
+function euro(n) { return n == null ? '—' : Number(n).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €'; }
+function plur(n, s, p) { return n + ' ' + (n === 1 ? s : p); }
+function pill(t, k) { return '<span class="pill ' + (k || '') + '">' + esc(t) + '</span>'; }
+function head(k, sub) { return '<div class="title"><h2>' + esc(TIT[k]) + '</h2><span>' + sub + '</span></div>'; }
+function src(k) { var f = D && D.fonti && D.fonti[k]; return f && f.file ? '<p class="src">Letto da: ' + esc(f.file) + ' › ' + esc(f.scheda) + '</p>' : ''; }
+function manca(k, nome) {
+  var f = D.fonti[k] || {}; if (f.nonCollegato) return '<div class="sec"><p class="lead">Per ' + esc(D.nomeSede) + ' questa parte non è ancora collegata a un file.</p></div>';
+  var e = D.errori.filter(function (x) { return x.fonte === k; })[0];
+  return '<div class="sec"><div class="err">Non riesco a leggere ' + esc(nome) + '.' + (e ? '<br><small>' + esc(e.errore) + '</small>' : '') + '</div><p class="lead" style="margin-top:10px">Nel frattempo usa il foglio come sempre. La direzione vede l\'errore nella verifica dei file.</p></div>';
+}
+var tt; function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 4200); }
+
+// ---------- chiamate al programma ----------
+function chiama(azione, dati) {
+  dati = dati || {}; if (ME && ME.direzione) dati.sede = SEDE; if (!ME) dati.sede = dati.sede || SEDE;
+  var g = ME ? ME.gettone : '';
+  return new Promise(function (ok, no) {
+    var fine = function (r) {
+      if (r && r.ok) return ok(r.dati);
+      if (r && r.scaduta) { ME = null; D = null; entrata(r.errore); return no(new Error('scaduta')); }
+      no(new Error(r ? r.errore : 'Nessuna risposta dal programma.'));
+    };
+    if (PROGRAMMA) fetch(PROGRAMMA, { method: 'POST', credentials: 'omit', redirect: 'follow', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ azione: azione, dati: dati, gettone: g }) })
+      .then(function (x) { return x.text(); }).then(function (t) { var r; try { r = JSON.parse(t); } catch (e) { throw new Error('il programma non ha risposto nel modo atteso'); } fine(r); })
+      .catch(function (e) { no(new Error('Collegamento non riuscito: ' + (e && e.message ? e.message : e))); });
+    else if (window.google && google.script) google.script.run.withSuccessHandler(fine).withFailureHandler(function (e) { no(new Error('Collegamento non riuscito: ' + (e && e.message ? e.message : e))); }).api(azione, dati, g);
+    else window.finta(azione, dati, g).then(fine, no);
+  });
+}
+function carica(fresco) {
+  if (CARICA) return Promise.resolve(); CARICA = true; stato();
+  return chiama('dati', { fresco: !!fresco }).then(function (d) { D = d; ULTIMO = Date.now(); CARICA = false; show(); }, function (e) { CARICA = false; stato(); if (e.message !== 'scaduta') toast(e.message); });
+}
+function scrivi(azione, dati, messaggio) {
+  if (OCCUPATO) return Promise.resolve(); OCCUPATO = true; document.body.style.cursor = 'progress';     // una scrittura alla volta: il doppio clic non scrive due volte
+  var libera = function () { OCCUPATO = false; document.body.style.cursor = ''; };
+  return chiama(azione, dati).then(function (r) {
+    libera(); U.indietro = r && r.annullabile ? Date.now() : 0;
+    toast(messaggio + (r && r.file ? ' · scritto in ' + r.file + ' › ' + r.scheda + (r.cella ? ' ' + r.cella : '') : ''));
+    return carica(true);
+  }, function (e) { libera(); if (e.message !== 'scaduta') { toast(e.message); show(); } });
+}
+function puo(k) { return D && D.scritture && D.scritture[k]; }
+function spento(k) { return puo(k) ? '' : '<p class="src">Questa azione dal pannello non è ancora attiva: per ora si fa nel foglio.</p>'; }
+
+// ---------- turni ----------
+function meseTurni(d) { return (D.turni || []).filter(function (t) { return t.anno === d.getFullYear() && t.mese === d.getMonth(); })[0]; }
+function tipoG(d) { return d.getDay() === 0 ? 'dom' : d.getDay() === 6 ? 'sab' : 'fer'; }
+function orarioTurno(ruolo, d, x) { var o = (D.orari[ruolo] || {})[tipoG(d)] || {}; if (!x) return null; if (o[x]) return o[x]; if (x === 'mp') return o.m && o.p ? [o.m[0], o.p[1]] : (o.m || o.p || null); return o.mp || null; }
+function oreScritte(t) { var m = /^(\d{1,2})(?:[:.](\d{2}))?\s*[-–]\s*(\d{1,2})(?:[:.](\d{2}))?$/.exec(String(t || '').trim()); return m ? [due(+m[1]) + ':' + (m[2] || '00'), due(+m[3]) + ':' + (m[4] || '00')] : null; }
+function orarioDi(p, d) { var n = d.getDate(), scritto = oreScritte((p.altro || {})[n]); if (scritto) return scritto; var o = orarioTurno(p.ruolo, d, p.giorni[n]); if (o || !p.fisso) return o; return (d.getDay() >= 1 && d.getDay() <= 5 && !(p.altro || {})[n]) ? p.fisso : null; }
+function inTurno(d, m) { var t = meseTurni(d); if (!t) return null; return t.persone.map(function (p) { return { p: p, o: orarioDi(p, d) }; }).filter(function (x) { return x.o && (m == null || (m >= minuti(x.o[0]) && m < minuti(x.o[1]))); }).sort(function (a, b) { return minuti(a.o[0]) - minuti(b.o[0]); }); }
+
+// ---------- remind ----------
+function daRicordare(g) {
+  var out = [];
+  (D.servizi || []).forEach(function (s) { if (s.data === g && !s.remind) out.push({ dove: 'servizi', etichetta: 'Servizi', nome: s.socio, cosa: (s.servizio || s.scheda.toLowerCase()) + (s.operatore ? ' con ' + s.operatore : ''), ora: s.ora, scheda: s.scheda, riga: s.riga, colonna: s.colRemind, colNome: s.colNome }); });
+  (D.visite || []).forEach(function (v) { if (v.data === g && !v.annullata) v.posti.forEach(function (p) { if (p.nome && !p.remind) out.push({ dove: 'visite', etichetta: 'Visita medica', nome: p.nome, cosa: 'visita medica', ora: p.ora, scheda: v.scheda, riga: p.riga, colonna: p.colRemind, colNome: p.colNome }); }); });
+  (D.reformer || []).forEach(function (l) { if (l.data === g) l.posti.forEach(function (p) { if (p.socio && !p.remind) out.push({ dove: 'reformer', etichetta: 'Reformer', nome: p.socio, cosa: 'lezione di Reformer' + (l.titolo ? ' (' + l.titolo + ')' : ''), ora: l.ora, scheda: D.fonti.reformer.scheda, riga: p.riga, colonna: p.colRemind, colNome: p.colNome }); }); });
+  return out.sort(function (a, b) { return (a.ora || '').localeCompare(b.ora || ''); });
+}
+function testoRemind(r, g) { return 'Ciao ' + r.nome.split(' ')[0] + ', ti ricordiamo ' + (r.cosa.indexOf('visita') === 0 ? 'la ' : r.cosa.indexOf('lezione') === 0 ? 'la ' : 'l\'appuntamento: ') + r.cosa + ' ' + quando(g) + (r.ora ? ' alle ' + r.ora : '') + '. A presto! Omega ' + D.nomeSede; }
+
+// ---------- controlli ----------
+var SIGLE = { dom: 0, lun: 1, mar: 2, mer: 3, gio: 4, ven: 5, sab: 6 };
+function eDiOggi(c) { var g = new Date().getDay(); return /tutti/i.test(c.giorni.join(' ')) || /giornal/i.test(c.frequenza) && !c.giorni.length || c.giorni.some(function (x) { return SIGLE[x.toLowerCase().slice(0, 3)] === g; }); }
+function fattoOggi(c) { return c.fatto && c.ultimo === oggi(); }
+function controlliOggi() { return (D.controlli || []).filter(eDiOggi).sort(function (a, b) { return (a.ora || '').localeCompare(b.ora || ''); }); }
+function aperta(a) { return !/^(fatto|chiuso)$/i.test(a.stato); }
+
+// ---------- maschere ----------
+var V = {
+  oggi: function () {
+    var d = new Date(), m = adessoMin(), t = inTurno(d, m), tutti = inTurno(d, null), h = '';
+    h += '<div class="ritmo"><div class="grande">' + due(d.getHours()) + ':' + due(d.getMinutes()) + '</div><strong>' + GGL[d.getDay()] + ' ' + gm(oggi()) + ' · ' + esc(D.nomeSede) + '</strong><p>' +
+      (t === null ? 'Turni non letti.' : t.length ? 'In turno adesso: ' + t.map(function (x) { return '<b>' + esc(x.p.nome) + '</b> fino alle ' + x.o[1]; }).join(' · ') : 'In questo momento il file turni non indica nessuno in turno.') + '</p></div>';
+    if (D.errori.length) h += '<div class="err">Alcuni file non si leggono: ' + D.errori.map(function (e) { return esc(e.fonte); }).join(', ') + '. Per quelle parti usa il foglio come sempre.</div>';
+    if (D.prova.length) h += '<div class="demo">Prova in corso: per ' + esc(D.prova.map(function (k) { return k.split('.')[1]; }).join(', ')) + ' il pannello sta usando una copia, non il file vero.</div>';
+    var acc = D.accessi || [], co = controlliOggi(), daFare = co.filter(function (c) { return !fattoOggi(c) && c.ora && minuti(c.ora) <= m; }), att = (D.attivita || []).filter(aperta), rem = daRicordare(piu(oggi(), 1));
+    var scadute = att.filter(function (a) { return a.scadenza && a.scadenza <= oggi(); });
+    var box = function (vai, n, t1, t2, urg) { return '<a class="box ' + (n === 0 ? 'zero' : urg ? 'urg' : '') + '" href="#' + vai + '"><b>' + n + '</b><span>' + t1 + '</span><small>' + t2 + '</small></a>'; };
+    h += '<div class="grid">' + box('accessi', acc.length, 'accessi registrati oggi', D.accessi ? acc.filter(function (a) { return /giornal/i.test(a.tipo); }).length + ' giornalieri · ' + acc.filter(function (a) { return /ospite/i.test(a.tipo); }).length + ' ospiti' : 'file non letto') +
+      box('attivita', daFare.length, 'controlli da fare', 'previsti entro quest\'ora', true) + box('attivita', att.length, 'attività aperte', scadute.length ? plur(scadute.length, 'scaduta', 'scadute') : 'nessuna scaduta', scadute.length > 0) +
+      box('remind', rem.length, 'remind per domani', 'servizi, visite e reformer', true) + '</div>';
+    h += '<div class="panels"><div class="sec"><h4>Controlli di oggi</h4>' + (D.controlli ? (co.length ? co.map(rigaControllo).join('') : '<p class="lead">Per oggi il foglio non prevede controlli.</p>') : '<p class="lead">File non letto.</p>') + src('controlli') + '</div>';
+    h += '<div class="sec"><h4>Oggi in turno</h4>' + (tutti === null ? '<p class="lead">File non letto.</p>' : tutti.length ? tutti.map(function (x) { return '<div class="row"><span class="t">' + x.o[0] + '</span><div class="d"><b>' + esc(x.p.nome) + '</b><small>' + esc(x.p.ruolo) + ' · fino alle ' + x.o[1] + '</small></div></div>'; }).join('') : '<p class="lead">Nessuno.</p>') + src('turni') + '</div></div>';
+    return h;
+  },
+  accessi: function () {
+    if (!D.accessi) return head('accessi', 'di oggi') + manca('accessi', 'il file degli accessi');
+    var a = D.accessi.slice().sort(function (x, y) { return y.ora.localeCompare(x.ora); }), conta = { verde: 0, arancio: 0, rosso: 0 }; a.forEach(function (x) { conta[x.stato]++; });
+    var tipo = function (t) { var k = /ospite/i.test(t) ? 'ospite' : /giornal/i.test(t) ? 'giornaliero' : 'socio'; return '<span class="pill" style="background:var(--' + (k === 'giornaliero' ? 'giorn' : k) + ');color:#fff">' + esc(t || '—') + '</span>'; };
+    var luce = function (x) { var k = x.stato === 'verde' ? 'ok' : x.stato === 'arancio' ? 'warn' : 'bad'; return '<span class="luce ' + k + '"></span>' + (x.mancanti.length ? '<small class="manca ' + k + '">manca: ' + esc(x.mancanti.join(', ')) + '</small>' : '<small class="manca ok">anagrafica completa</small>'); };
+    return head('accessi', plur(a.length, 'accesso registrato oggi', 'accessi registrati oggi')) +
+      '<div class="avviso"><b>NB:</b> ricordati di controllare sempre il documento :)</div>' +
+      '<div class="chips"><span class="pill ok">' + conta.verde + ' complete</span><span class="pill warn">' + conta.arancio + ' con un dato mancante</span><span class="pill bad">' + conta.rosso + ' da sistemare</span></div>' +
+      '<div class="sec tw">' + (a.length ? '<table><tr><th>Ora</th><th>Nome</th><th>Tipo</th><th>Nato/a a</th><th>Data di nascita</th><th>Anagrafica</th><th>Scarico</th><th>Presentato da</th></tr>' +
+      a.map(function (x) { return '<tr><td>' + esc(x.ora) + '</td><td><b>' + esc(x.nome) + '</b>' + (x.minorenne ? ' ' + pill('minorenne', 'warn') : '') + '</td><td>' + tipo(x.tipo) + '</td><td>' + esc(x.luogo) + '</td><td>' + esc(x.nascita) + '</td><td>' + luce(x) + '</td><td>' +
+        (x.scarico ? '<a href="' + esc(x.scarico) + '" target="_blank" rel="noopener" data-nota="aperto lo scarico di ' + esc(x.nome) + '">Apri lo scarico</a>' : '<span style="color:var(--muted)">non trovato</span>') + '</td><td>' + esc(x.presentatoDa) + '</td></tr>'; }).join('') + '</table>' : '<p class="lead">Oggi non c\'è ancora nessun accesso registrato.</p>') +
+      '<p class="src">Verde: c\'è tutto. Arancio: manca la residenza o un recapito. Rosso: manca un dato che serve all\'ingresso (documento, nascita, dichiarazione o scarico). Luogo e data di nascita servono per confrontarli con il documento.</p>' + src('accessi') + '</div>';
+  },
+  ospiti: function () {
+    if (!D.ospiti) return head('ospiti', '') + manca('ospiti', 'il file Gold Pass e Ospiti');
+    return head('ospiti', 'ingressi con invito o Gold Pass registrati oggi') + '<div class="sec tw">' + (D.ospiti.length ? '<table><tr><th>Ora</th><th>Tipo</th><th>Ingresso</th><th>Invito</th><th>Giorno n.</th><th>Attività</th></tr>' +
+      D.ospiti.map(function (x) { return '<tr><td>' + esc(x.ora) + '</td><td>' + pill(x.tipo) + '</td><td>' + esc(x.id) + '</td><td>' + esc(x.invito) + '</td><td>' + esc(x.giorno) + '</td><td class="nota">' + esc(x.nota) + '</td></tr>'; }).join('') + '</table>' : '<p class="lead">Oggi nessun ingresso di ospiti.</p>') + src('ospiti') + '</div>';
+  },
+  attivita: function () {
+    var h = head('attivita', 'le routine del foglio e le attività extra') + '<div class="panels">';
+    if (!D.controlli) h += manca('controlli', 'i controlli');
+    else { var co = controlliOggi(), altri = D.controlli.filter(function (c) { return !eDiOggi(c); });
+      h += '<div class="sec"><h4>Controlli di oggi</h4>' + (co.length ? co.map(rigaControllo).join('') : '<p class="lead">Nessun controllo previsto oggi.</p>') + spento('controlli') +
+        '<details style="margin-top:12px"><summary>Gli altri giorni (' + altri.length + ')</summary>' + altri.map(function (c) { return '<div class="row"><span class="t">' + esc(c.ora) + '</span><div class="d"><b>' + esc(c.cosa) + '</b><small>' + esc(c.giorni.join(', ') || c.frequenza) + (c.ultimo ? ' · ultimo: ' + gm(c.ultimo) : '') + '</small></div></div>'; }).join('') + '</details>' + src('controlli') + '</div>'; }
+    if (!D.attivita) h += manca('attivita', 'le attività');
+    else { var ap = D.attivita.filter(aperta);
+      h += '<div class="sec"><h4>Attività aperte (' + ap.length + ')</h4>' + (ap.length ? ap.map(function (a) {
+        var tardi = a.scadenza && a.scadenza <= oggi(), inCh = U.chiudi === a.riga;
+        return '<div class="row ' + (tardi ? 'late' : '') + '"><div class="d"><b>' + esc(a.cosa) + '</b><small>' + esc(a.chi || 'Tutti') + ' · ' + esc(a.stato || 'Da fare') + (a.scadenza ? ' · scade ' + quando(a.scadenza) : '') + (a.note ? ' · ' + esc(a.note) : '') + '</small></div>' + (a.priorita === 'Alta' ? pill('Alta', 'bad') : '') +
+          (puo('attivita') && !inCh ? '<button class="b sm ghost" data-act="apriChiudi" data-v="' + a.riga + '">Esito</button>' : '') +
+          (inCh ? '<div class="form" style="flex:1 1 100%"><label>Stato<select class="in" id="chSt"><option>Fatto</option><option>In corso</option></select></label><label class="largo">Esito (obbligatorio)<input class="in" id="chNota" value="' + esc(a.note) + '"></label><div class="btns"><button class="b sm" data-act="chiudi" data-v="' + a.riga + '">Salva</button><button class="b sm ghost" data-act="apriChiudi" data-v="">Lascia stare</button></div></div>' : '') + '</div>'; }).join('') : '<p class="lead">Nessuna attività aperta.</p>');
+      h += puo('attivita') ? '<h4 style="margin-top:16px">Nuova attività</h4><div class="form"><label class="largo">Che cosa c\'è da fare<input class="in" id="nvCosa"></label><label>Per chi<input class="in" id="nvChi" value="Tutti"></label><label>Priorità<select class="in" id="nvPri"><option>Media</option><option>Alta</option><option>Bassa</option></select></label><label>Scadenza<input class="in" type="date" id="nvScad"></label><div class="btns"><button class="b" data-act="nuova">Aggiungi</button></div></div>' : spento('attivita');
+      h += src('attivita') + '</div>'; }
+    return h + '</div>';
+  },
+  servizi: function () {
+    if (!D.servizi) return head('servizi', '') + manca('servizi', 'il file dei servizi');
+    return head('servizi', plur(D.servizi.length, 'prenotazione da oggi in poi', 'prenotazioni da oggi in poi')) + '<div class="sec tw">' + (D.servizi.length ? '<table><tr><th>Quando</th><th>Ora</th><th>Socio</th><th>Servizio</th><th>Operatore</th><th>Pagamento</th><th>Remind</th><th>Note</th></tr>' +
+      D.servizi.map(function (s) { return '<tr><td>' + quando(s.data) + '</td><td>' + esc(s.ora) + '</td><td><b>' + esc(s.socio) + '</b></td><td>' + esc(s.servizio || s.scheda) + '</td><td>' + esc(s.operatore) + '</td><td class="nota">' + esc(s.pagamento) + '</td><td>' + (s.remind ? pill('fatto', 'ok') : pill('da fare', s.data <= piu(oggi(), 1) ? 'warn' : '')) + '</td><td class="nota">' + esc(s.note) + '</td></tr>'; }).join('') + '</table>' : '<p class="lead">Nessuna prenotazione in programma.</p>') +
+      '<p class="src">Le nuove prenotazioni per ora si scrivono nel foglio.</p>' + src('servizi') + '</div>';
+  },
+  visite: function () {
+    if (!D.visite) return head('visite', '') + manca('visite', 'il file delle visite mediche');
+    var v = D.visite.filter(function (x) { return !x.annullata; });
+    return head('visite', plur(v.length, 'giornata in programma', 'giornate in programma')) + (v.length ? v.map(function (g) {
+      var pren = g.posti.filter(function (p) { return p.nome; }), liberi = g.posti.filter(function (p) { return !p.nome && p.ora; });
+      return '<div class="sec tw"><h4>' + GGL[dt(g.data).getDay()] + ' ' + gm(g.data) + (g.fascia ? ' · ' + esc(g.fascia) : '') + ' <span class="pill">' + plur(pren.length, 'prenotato', 'prenotati') + '</span> <span class="pill ok">' + plur(liberi.length, 'posto libero', 'posti liberi') + '</span></h4>' +
+        (g.posti.length ? '<table><tr><th>Ora</th><th>Nome</th><th>Pagamento</th><th>Remind</th><th>Note</th></tr>' + g.posti.map(function (p) { return '<tr><td>' + esc(p.ora) + '</td><td>' + (p.nome ? '<b>' + esc(p.nome) + '</b>' : '<span style="color:var(--muted)">libero</span>') + '</td><td>' + esc(p.pagato || p.stato) + '</td><td>' + (p.nome ? (p.remind ? pill('fatto', 'ok') : pill('da fare')) : '') + '</td><td class="nota">' + esc(p.note) + '</td></tr>'; }).join('') + '</table>' : '<p class="lead">La giornata non ha ancora gli orari.</p>') +
+        '<p class="src">Scheda: ' + esc(g.scheda) + '</p></div>'; }).join('') : '<div class="sec"><p class="lead">Nessuna giornata di visite in programma.</p></div>') + '<p class="src">Le prenotazioni delle visite per ora si scrivono nel foglio.</p>' + src('visite');
+  },
+  reformer: function () {
+    if (!D.reformer) return head('reformer', '') + manca('reformer', 'il file del Reformer');
+    var giorni = []; D.reformer.forEach(function (l) { if (giorni.indexOf(l.data) < 0) giorni.push(l.data); }); giorni.sort();
+    if (!giorni.length) return head('reformer', '') + '<div class="sec"><p class="lead">Da oggi a fine mese il foglio non ha lezioni.</p>' + src('reformer') + '</div>';
+    if (giorni.indexOf(U.ref) < 0) U.ref = giorni[0];
+    var lez = D.reformer.filter(function (l) { return l.data === U.ref; }).sort(function (a, b) { return a.ora.localeCompare(b.ora); });
+    return head('reformer', 'le lezioni da oggi a fine mese') + '<div class="chips">' + giorni.map(function (g) { return '<button class="chip" data-act="ref" data-v="' + g + '" aria-pressed="' + (g === U.ref) + '">' + quando(g) + '</button>'; }).join('') + '</div><div class="panels">' +
+      lez.map(function (l) { var isc = l.posti.filter(function (p) { return p.socio; });
+        return '<div class="sec"><h4>' + esc(l.ora) + (l.titolo ? ' · ' + esc(l.titolo) : '') + ' <span class="pill ' + (isc.length >= l.posti.length ? 'bad' : 'ok') + '">' + isc.length + ' su ' + l.posti.length + '</span></h4>' +
+          (isc.length ? isc.map(function (p) { return '<div class="row"><div class="d"><b>' + esc(p.socio) + '</b><small>' + esc([p.np, p.note].filter(Boolean).join(' · ')) + '</small></div>' + (p.remind ? pill('remind fatto', 'ok') : pill('remind da fare')) + '</div>'; }).join('') : '<p class="lead">Nessun iscritto.</p>') + '</div>'; }).join('') + '</div><p class="src">Le iscrizioni per ora si scrivono nel foglio.</p>' + src('reformer');
+  },
+  remind: function () {
+    var h = head('remind', 'chi va avvisato per domani e per oggi');
+    [piu(oggi(), 1), oggi()].forEach(function (g) {
+      var r = daRicordare(g);
+      h += '<div class="sec"><h4>' + (g === oggi() ? 'Oggi' : 'Domani') + ' · ' + GGL[dt(g).getDay()] + ' ' + gm(g) + ' <span class="pill ' + (r.length ? 'warn' : 'ok') + '">' + plur(r.length, 'remind da fare', 'remind da fare') + '</span></h4>' +
+        (r.length ? r.map(function (x, i) { return '<div class="row"><span class="t">' + esc(x.ora) + '</span><div class="d"><b>' + esc(x.nome) + '</b><small>' + esc(x.etichetta) + ' · ' + esc(x.cosa) + '</small></div><a class="b sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(testoRemind(x, g)) + '" data-nota="aperto WhatsApp per il remind a ' + esc(x.nome) + '">Apri WhatsApp</a>' +
+          (puo('remind') && x.colonna ? '<button class="b sm" data-act="remind" data-v="' + g + '|' + i + '">Remind fatto</button>' : '') + '</div>'; }).join('') : '<p class="lead">Niente da ricordare.</p>') + '</div>'; });
+    return h + spento('remind') + '<p class="src">Il bottone apre WhatsApp con il testo pronto: il contatto lo scegli tu. Nei fogli non ci sono i numeri di telefono.</p>';
+  },
+  inventari: function () {
+    if (!D.inventari) return head('inventari', '') + manca('inventari', 'gli inventari');
+    var gruppi = {}, ord = []; D.inventari.forEach(function (i) { var k = i.gruppo || 'Articoli'; if (!gruppi[k]) { gruppi[k] = []; ord.push(k); } gruppi[k].push(i); });
+    var da = D.inventari.filter(function (i) { return i.daRiordinare; });
+    return head('inventari', da.length ? plur(da.length, 'articolo da riordinare', 'articoli da riordinare') : 'niente da riordinare') + '<div class="panels">' + ord.map(function (k) {
+      return '<div class="sec tw"><h4>' + esc(k) + '</h4><table><tr><th>Articolo</th><th class="r">Giacenza</th><th class="r">Soglia</th><th></th><th>Ultimo controllo</th></tr>' + gruppi[k].map(function (i) { return '<tr class="' + (i.daRiordinare ? 'alert' : '') + '"><td>' + esc(i.articolo) + '</td><td class="r">' + esc(i.giacenza) + '</td><td class="r">' + esc(i.soglia) + '</td><td>' + (i.daRiordinare ? pill('da riordinare', 'bad') : '') + '</td><td>' + (i.ultimo ? gm(i.ultimo) : '') + (i.chi ? ' · ' + esc(i.chi) : '') + '</td></tr>'; }).join('') + '</table></div>'; }).join('') + '</div><p class="src">Le giacenze per ora si aggiornano nel foglio.</p>' + src('inventari');
+  },
+  pos: function () {
+    if (!D.pos) return head('pos', '') + manca('pos', 'il file delle chiusure POS');
+    var b = D.banche, g = U.posData || oggi(), riga = D.pos.filter(function (p) { return p.data === g; })[0], ieri = piu(oggi(), -1);
+    var h = head('pos', 'gli incassi del giorno sui due POS') + '<div class="panels"><div class="sec"><h4>Chiusura di ' + quando(g) + '</h4>';
+    if (!puo('pos')) h += spento('pos');
+    else if (!riga) h += '<div class="err">Nel foglio non c\'è la riga del ' + gm(g) + '.</div>';
+    else h += '<div class="chips" style="margin-bottom:10px"><button class="chip" data-act="posData" data-v="' + oggi() + '" aria-pressed="' + (g === oggi()) + '">Oggi</button><button class="chip" data-act="posData" data-v="' + ieri + '" aria-pressed="' + (g === ieri) + '">Ieri</button></div>' +
+      (riga.b1 !== null || riga.b2 !== null ? '<div class="avviso">Per questo giorno nel foglio c\'è già una chiusura: salvando la sostituisci.</div>' : '') +
+      '<div class="form"><label>' + esc(b[0]) + '<input class="in" id="posB1" inputmode="decimal" value="' + (riga.b1 == null ? '' : String(riga.b1).replace('.', ',')) + '"></label><label>' + esc(b[1]) + '<input class="in" id="posB2" inputmode="decimal" value="' + (riga.b2 == null ? '' : String(riga.b2).replace('.', ',')) + '"></label><div class="btns"><button class="b" data-act="pos">Salva la chiusura</button></div></div>';
+    h += '</div><div class="sec tw"><h4>Il mese</h4><table><tr><th>Giorno</th><th class="r">' + esc(b[0]) + '</th><th class="r">' + esc(b[1]) + '</th><th class="r">Scalare ' + esc(b[1]) + '</th></tr>' + D.pos.filter(function (p) { return p.data <= oggi(); }).reverse().map(function (p) {
+      var vuoto = p.b1 === null && p.b2 === null; return '<tr class="' + (vuoto && p.data < oggi() ? 'alert' : '') + '"><td>' + GG[dt(p.data).getDay()] + ' ' + gm(p.data) + '</td><td class="r">' + euro(p.b1) + '</td><td class="r">' + euro(p.b2) + '</td><td class="r">' + euro(p.scalare) + '</td></tr>'; }).join('') + '</table>' + src('pos') + '</div></div>';
+    return h;
+  },
+  turni: function () {
+    if (!D.turni.length) return head('turni', '') + manca('turni', 'il file dei turni');
+    var d = new Date(), lun = piu(oggi(), -((d.getDay() + 6) % 7)), giorni = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return piu(lun, i); }), dom = piu(oggi(), 1), nomi = [], righe = {};
+    giorni.forEach(function (g) { var t = meseTurni(dt(g)); if (t) t.persone.forEach(function (p) { var k = p.ruolo + '|' + p.nome; if (!righe[k]) { righe[k] = { nome: p.nome, ruolo: p.ruolo, g: {} }; nomi.push(k); } var o = orarioDi(p, dt(g)), n = dt(g).getDate(); righe[k].g[g] = { sigla: p.giorni[n] || '', altro: (p.altro || {})[n] || '', o: o }; }); });
+    var lista = function (g) { var t = inTurno(dt(g), null); return t === null ? '<p class="lead">Mese non letto.</p>' : t.length ? t.map(function (x) { return '<div class="row"><span class="t">' + x.o[0] + '</span><div class="d"><b>' + esc(x.p.nome) + '</b><small>' + esc(x.p.ruolo) + ' · fino alle ' + x.o[1] + (x.p.daProposta ? ' · dalla proposta confermata' : '') + '</small></div></div>'; }).join('') : '<p class="lead">Nessuno.</p>'; };
+    var leg = Object.keys(D.orari).map(function (r) { return '<tr><td><b>' + esc(r) + '</b></td>' + ['fer', 'sab', 'dom'].map(function (k) { var o = D.orari[r][k] || {}; return '<td>' + (['m', 'p', 'mp'].filter(function (s) { return o[s]; }).map(function (s) { return s + ' ' + o[s][0] + '–' + o[s][1]; }).join('<br>') || '—') + '</td>'; }).join('') + '</tr>'; }).join('');
+    return head('turni', 'segreteria e assistenza') + '<div class="panels"><div class="sec"><h4>Oggi</h4>' + lista(oggi()) + '</div><div class="sec"><h4>Domani · ' + GGL[dt(dom).getDay()] + '</h4>' + lista(dom) + '</div></div>' +
+      '<div class="sec tw"><h4>La settimana</h4><table class="turni"><tr><th></th>' + giorni.map(function (g) { return '<th style="' + (g === oggi() ? 'color:var(--fg)' : '') + '">' + GG[dt(g).getDay()] + ' ' + dt(g).getDate() + '</th>'; }).join('') + '</tr>' +
+      nomi.map(function (k) { var r = righe[k]; return '<tr><td><b>' + esc(r.nome) + '</b><br><small style="color:var(--muted)">' + esc(r.ruolo) + '</small></td>' + giorni.map(function (g) { var c = r.g[g]; return '<td>' + (!c ? '<span style="color:var(--muted)">?</span>' : c.o ? '<b>' + esc(c.sigla || '·') + '</b><br><small style="color:var(--muted)">' + c.o[0] + '–' + c.o[1] + '</small>' : c.altro ? pill(c.altro, 'warn') : '<span style="color:var(--muted)">—</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' + src('turni') + '</div>' +
+      '<div class="sec tw"><h4>Orari dei turni</h4><table><tr><th></th><th>Lun–ven</th><th>Sabato</th><th>Domenica</th></tr>' + leg + '</table><p class="src">I turni si cambiano nel foglio: il pannello li legge soltanto.</p></div>';
+  },
+  asciugamani: function () { return fuori('asciugamani', 'L\'applicazione degli asciugamani'); },
+  sostituzioni: function () { return fuori('sostituzioni', 'L\'applicazione delle sostituzioni'); },
+
+  // ----- direzione -----
+  verifica: function () {
+    var v = U.ver, h = head('verifica', 'che cosa legge il pannello, da quali file e in quanto tempo') + '<div class="btns"><button class="b" data-act="verifica">' + (v ? 'Rifai la verifica' : 'Fai la verifica adesso') + '</button></div>';
+    if (!v) return h + '<div class="sec"><p class="lead">La verifica rilegge tutti i file di ' + esc(D ? D.nomeSede : NOME_SEDE) + ' e mostra, uno per uno, scheda letta, righe, dati trovati e tempi. Ogni lettura resta anche nel registro tecnico.</p></div>';
+    var acc = Object.keys(v.scritture).map(function (k) { return k + ': ' + (!v.soloLettura && v.scritture[k] ? 'accesa' : 'spenta'); }).join(' · ');
+    h += '<div class="sec"><p class="lead">' + esc(v.sede) + ' · verifica delle ' + esc(v.quando) + '</p><p style="margin:0"><b>' + (v.soloLettura ? 'Sola lettura: nessuna scrittura è possibile.' : 'Scritture: ' + esc(acc)) + '</b>' + (Object.keys(v.prove).length ? '<br>Prova sulle copie: ' + esc(Object.keys(v.prove).join(', ')) : '') + '</p></div>';
+    h += '<div class="sec tw"><table><tr><th>Che cosa</th><th>Esito</th><th>File › scheda</th><th class="r">Righe lette</th><th class="r">Dati trovati</th><th class="r">Tempo</th><th>Che cosa ha capito</th></tr>' + v.righe.map(function (r) {
+      return '<tr class="' + (r.esito === 'ERRORE' ? 'alert' : '') + '"><td><b>' + esc(r.fonte) + '</b></td><td>' + pill(r.esito, r.esito === 'ok' ? 'ok' : r.esito === 'ERRORE' ? 'bad' : 'warn') + '</td><td>' + (r.file ? '<a href="' + esc(r.indirizzo) + '" target="_blank" rel="noopener">' + esc(r.file) + '</a><br><small>' + esc(r.scheda) + '</small>' : '') + (r.fuso ? '<br>' + pill('fuso orario del file: ' + r.fuso, 'warn') : '') + '</td><td class="r">' + esc(r.righe == null ? '' : r.righe) + '</td><td class="r">' + esc(r.trovati == null ? '' : r.trovati) + '</td><td class="r">' + (r.ms == null ? '' : (r.ms / 1000).toFixed(1) + ' s') + '</td><td class="nota">' + esc(r.nota) + '</td></tr>'; }).join('') + '</table></div>';
+    h += '<div class="sec tw"><h4>Problemi recenti nel registro tecnico</h4>' + (v.problemi.length ? '<table><tr><th>Quando</th><th>Chi</th><th>Azione</th><th>Che cosa</th><th>Esito</th></tr>' + v.problemi.map(function (p) { return '<tr><td>' + esc(p.quando) + '</td><td>' + esc(p.chi) + '</td><td>' + esc(p.azione) + '</td><td>' + esc(p.tipo + ' ' + p.fonte) + '</td><td class="nota">' + esc(p.esito) + '</td></tr>'; }).join('') + '</table>' : '<p class="lead">Nessun errore registrato di recente.</p>') + '</div>';
+    return h;
+  },
+  registro: function () {
+    var g = U.regG || oggi(), h = head('registro', 'chi ha fatto cosa, e che cosa ha letto e scritto il pannello') + '<div class="btns"><div class="chips"><button class="chip" data-act="regT" data-v="uso" aria-pressed="' + (U.regT === 'uso') + '">Uso</button><button class="chip" data-act="regT" data-v="tecnico" aria-pressed="' + (U.regT === 'tecnico') + '">Tecnico</button></div><input class="in" type="date" id="regG" value="' + g + '" style="width:auto"><button class="b ghost" data-act="registro">Aggiorna</button></div>';
+    var r = U.reg; if (!r) return h + '<div class="sec"><p class="lead">Carico…</p></div>';
+    if (U.regT === 'uso') return h + '<div class="sec tw">' + (r.length ? '<table><tr><th>Ora</th><th>Chi</th><th>Dove</th><th>Cosa</th><th>Da guardare</th></tr>' + r.map(function (x) { return '<tr class="' + (x.occhio ? 'alert' : '') + '"><td>' + esc(x.ora) + '</td><td><b>' + esc(x.chi) + '</b></td><td>' + esc(x.dove) + '</td><td class="nota">' + esc(x.cosa) + '</td><td class="nota">' + esc(x.occhio) + '</td></tr>'; }).join('') + '</table>' : '<p class="lead">Nessuna riga per questo giorno.</p>') + '</div>';
+    return h + '<div class="sec tw">' + (r.length ? '<table><tr><th>Ora</th><th>Chi</th><th>Azione</th><th>Tipo</th><th>Che cosa</th><th>File › scheda</th><th class="r">Righe</th><th class="r">Trovati</th><th class="r">ms</th><th>Esito</th></tr>' + r.map(function (x) { return '<tr class="' + (String(x.esito).indexOf('ERRORE') === 0 ? 'alert' : '') + '"><td>' + esc(x.ora) + '</td><td>' + esc(x.chi) + '</td><td>' + esc(x.azione) + '</td><td>' + esc(x.tipo) + '</td><td><b>' + esc(x.fonte) + '</b></td><td>' + esc(x.file) + (x.scheda ? ' › ' + esc(x.scheda) : '') + '</td><td class="r">' + esc(x.righe) + '</td><td class="r">' + esc(x.trovati) + '</td><td class="r">' + esc(x.ms) + '</td><td class="nota">' + esc(x.esito) + '</td></tr>'; }).join('') + '</table>' : '<p class="lead">Nessuna riga per questo giorno.</p>') + '</div>';
+  },
+  persone: function () {
+    var h = head('persone', 'chi può entrare a ' + esc(NOME_SEDE)); if (!U.pers) return h + '<div class="sec"><p class="lead">Carico…</p></div>';
+    return h + (U.codice ? '<div class="sec"><div class="avviso">Codice provvisorio per ' + esc(U.codice[0]) + ': <span style="font-size:20px;letter-spacing:2px">' + esc(U.codice[1]) + '</span></div><p class="lead">Daglielo a voce. Alla prima entrata dovrà scegliere una password sua. Il codice non è salvato da nessuna parte: uscendo da questa maschera non si rivede più.</p></div>' : '') +
+      '<div class="sec tw"><table><tr><th>Nome</th><th>Ruolo</th><th>Accesso</th><th>Ultima entrata</th><th></th></tr>' + U.pers.map(function (p) { return '<tr><td><b>' + esc(p.nome) + '</b></td><td>' + esc(p.ruolo) + '</td><td>' + pill(p.stato, p.stato === 'attiva' ? 'ok' : p.stato === 'bloccata' ? 'bad' : 'warn') + '</td><td>' + esc(p.ultima) + '</td><td><button class="b sm ghost" data-act="reimposta" data-v="' + esc(p.nome) + '">' + (p.stato === 'senza password' ? 'Dai il primo codice' : 'Reimposta la password') + '</button></td></tr>'; }).join('') + '</table><p class="src">Le password non sono leggibili da nessuno, nemmeno da qui: si possono solo reimpostare.</p></div>';
+  },
+  email: function () { return head('email', 'anteprima di quella che arriva alle 7') + '<div class="btns"><button class="b" data-act="email">' + (U.email ? 'Ricarica l\'anteprima' : 'Mostra l\'anteprima') + '</button></div>' + (U.email ? '<div class="sec">' + U.email + '</div>' : ''); }
+};
+function fuori(k, nome) {
+  var l = D.link && D.link[k];
+  return head(k, '') + '<div class="sec">' + (l ? '<p class="lead">' + esc(nome) + ' resta quella di sempre e si apre in una scheda a parte.</p><a class="b" style="text-decoration:none;display:inline-block" href="' + esc(l) + '" target="_blank" rel="noopener" data-nota="aperta l\'applicazione ' + k + '">Apri ' + esc(TIT[k]) + '</a>' : '<p class="lead">' + esc(nome) + ' resta quella di sempre. Il collegamento da qui non è ancora stato inserito: per ora aprila come hai sempre fatto.</p>') + '</div>';
+}
+function rigaControllo(c) {
+  var ok = fattoOggi(c), tardi = !ok && c.ora && minuti(c.ora) <= adessoMin();
+  return '<div class="row ' + (ok ? 'done' : tardi ? 'late' : '') + '"><span class="t">' + esc(c.ora) + '</span><div class="d"><b>' + esc(c.cosa) + '</b><small>' + esc(c.giorni.join(', ') || c.frequenza) + (c.chi ? ' · ' + esc(c.chi) : '') + (!ok && c.ultimo ? ' · ultimo: ' + gm(c.ultimo) : '') + '</small></div>' +
+    (ok ? pill('fatto oggi', 'ok') : puo('controlli') ? '<button class="b sm" data-act="controllo" data-v="' + c.riga + '">Fatto</button>' : tardi ? pill('da fare', 'bad') : '') + '</div>';
+}
+
+// ---------- disegno ----------
+function stato() {
+  var w = $('.who'); if (!ME) { w.innerHTML = ''; return; }
+  w.innerHTML = '<b>' + esc(ME.nome) + '</b> · ' + (CARICA ? 'aggiorno…' : D ? 'dati delle ' + esc(D.quando.slice(11)) : '') + ' <button class="b sm ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" data-act="aggiorna">Aggiorna</button> ' +
+    (ME.direzione ? '<button class="b sm ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" data-act="sede">Passa a ' + (SEDE === 'SP' ? 'Largo Argentina' : 'San Pietro') + '</button> ' : '') + '<button class="b sm ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" data-act="esci">Esci</button>';
+}
+function show() {
+  var k = location.hash.slice(1); if (!V[k] || (MENU_DIR[1].some(function (m) { return m[0] === k; }) && !(ME && ME.direzione))) k = 'oggi'; VISTA = k;
+  $('h1').firstChild.nodeValue = 'Omega Segreteria · ' + NOME_SEDE; stato();
+  if (!ME) { $('#nav').innerHTML = ''; $('#view').innerHTML = ''; $('#barra').innerHTML = ''; return; }
+  var gruppi = MENU.concat(ME.direzione ? [MENU_DIR] : []);
+  $('#nav').innerHTML = gruppi.map(function (g) { return (g[0] ? '<h3>' + g[0] + '</h3>' : '') + g[1].map(function (m) { return '<a href="#' + m[0] + '"' + (m[0] === k ? ' aria-current="page"' : '') + '>' + m[1] + '</a>'; }).join(''); }).join('');
+  $('#barra').innerHTML = U.indietro && Date.now() - U.indietro < 9 * 60000 ? '<button class="b sm ghost" data-act="annulla">↩ Torna indietro: annulla l\'ultima cosa che hai scritto</button>' : '';
+  var dir = MENU_DIR[1].some(function (m) { return m[0] === k; });
+  if (!D && !dir) { $('#view').innerHTML = '<div class="sec"><p class="lead">Leggo i file di ' + esc(NOME_SEDE) + '…</p></div>'; return; }
+  try { $('#view').innerHTML = V[k](); } catch (e) { $('#view').innerHTML = '<div class="sec"><div class="err">Questa maschera non riesce a mostrarsi: ' + esc(e.message) + '</div></div>'; }
+}
+window.addEventListener('hashchange', function () {
+  var k = location.hash.slice(1);
+  if (k === 'registro' && ME && ME.direzione) caricaRegistro(); if (k === 'persone' && ME && ME.direzione) { U.codice = null; caricaPersone(); }
+  if (ME && D && Date.now() - ULTIMO > 120000) carica(); show();
+});
+function caricaRegistro() { U.reg = null; chiama(U.regT === 'uso' ? 'registro' : 'tecnico', { giorno: U.regG || oggi() }).then(function (r) { U.reg = r; show(); }, function (e) { toast(e.message); }); }
+function caricaPersone() { U.pers = null; chiama('persone', {}).then(function (r) { U.pers = r; show(); }, function (e) { toast(e.message); }); }
+
+// ---------- azioni ----------
+function numero(s) { s = String(s == null ? '' : s).trim(); if (s === '') return ''; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); return isNaN(+s) ? NaN : +s; }
+var A = {
+  aggiorna: function () { carica(true); }, ref: function (v) { U.ref = v; show(); }, posData: function (v) { U.posData = v; show(); }, apriChiudi: function (v) { U.chiudi = v ? +v : null; show(); },
+  controllo: function (v) { var c = D.controlli.filter(function (x) { return x.riga === +v; })[0]; if (c) scrivi('controllo', { riga: c.riga, nome: c.cosa }, 'Controllo segnato'); },
+  nuova: function () { var cosa = $('#nvCosa').value.trim(); if (!cosa) return toast('Scrivi che cosa c\'è da fare.'); scrivi('attivitaNuova', { cosa: cosa, chi: $('#nvChi').value.trim() || 'Tutti', priorita: $('#nvPri').value, scadenza: $('#nvScad').value }, 'Attività aggiunta'); },
+  chiudi: function (v) { var a = D.attivita.filter(function (x) { return x.riga === +v; })[0], nota = $('#chNota').value.trim(); if (!nota) return toast('Per salvare serve l\'esito.'); U.chiudi = null; scrivi('attivitaChiudi', { riga: a.riga, cosa: a.cosa, stato: $('#chSt').value, nota: nota }, 'Esito salvato'); },
+  pos: function () { var b1 = numero($('#posB1').value), b2 = numero($('#posB2').value); if (b1 !== b1 || b2 !== b2) return toast('Gli importi vanno scritti solo con numeri, per esempio 1250,50.'); if (b1 === '' && b2 === '') return toast('Scrivi almeno un importo.');
+    var g = U.posData || oggi(); if (!confirm('Salvo la chiusura POS di ' + quando(g) + '?\n' + D.banche[0] + ': ' + (b1 === '' ? '—' : euro(b1)) + '\n' + D.banche[1] + ': ' + (b2 === '' ? '—' : euro(b2)))) return; scrivi('pos', { data: g, b1: b1, b2: b2 }, 'Chiusura POS salvata'); },
+  remind: function (v) { var p = v.split('|'), x = daRicordare(p[0])[+p[1]]; if (x) scrivi('remind', { dove: x.dove, scheda: x.scheda, riga: x.riga, colonna: x.colonna, colNome: x.colNome, nome: x.nome }, 'Remind segnato'); },
+  annulla: function () { if (!confirm('Annullo l\'ultima cosa che hai scritto dal pannello?')) return; U.indietro = 0; chiama('annulla', {}).then(function () { toast('Annullata: nel foglio è tornato tutto come prima.'); carica(true); }, function (e) { toast(e.message); show(); }); },
+  verifica: function () { $('#view').querySelector('.btns').insertAdjacentHTML('afterend', '<div class="sec"><p class="lead">Rileggo tutti i file, ci vuole qualche secondo…</p></div>'); chiama('verifica', {}).then(function (r) { U.ver = r; show(); }, function (e) { toast(e.message); }); },
+  regT: function (v) { U.regT = v; caricaRegistro(); show(); }, registro: function () { U.regG = $('#regG').value; caricaRegistro(); show(); },
+  reimposta: function (v) { if (!confirm('Reimposto la password di ' + v + '? Quella di adesso smette di funzionare.')) return; chiama('reimposta', { nome: v }).then(function (c) { U.codice = [v, c]; caricaPersone(); }, function (e) { toast(e.message); }); },
+  email: function () { chiama('anteprimaEmail', {}).then(function (h) { U.email = h; show(); }, function (e) { toast(e.message); }); },
+  sede: function () { SEDE = SEDE === 'SP' ? 'ARG' : 'SP'; NOME_SEDE = SEDE === 'SP' ? 'San Pietro' : 'Largo Argentina'; D = null; U.ver = null; U.reg = null; U.pers = null; U.email = null; U.codice = null; U.indietro = 0; show(); carica(true); if (VISTA === 'registro') caricaRegistro(); if (VISTA === 'persone') caricaPersone(); },
+  esci: function () { chiama('esci', {}).then(fuoriTutti, fuoriTutti); }
+};
+function fuoriTutti() { ME = null; D = null; U = { ref: '', regG: '', regT: 'uso', chiudi: null, posData: '' }; show(); entrata(''); }
+document.addEventListener('click', function (e) {
+  mosso();
+  var n = e.target.closest('[data-nota]'); if (n && ME) chiama('annota', { dove: TIT[VISTA], cosa: n.getAttribute('data-nota') }).catch(function () {});
+  var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  var f = A[b.getAttribute('data-act')]; if (f) f(b.getAttribute('data-v'));
+});
+document.addEventListener('keydown', mosso);
+
+// ---------- entrata, uscita dopo 10 minuti ----------
+function mosso() { if (!ME) return; clearTimeout(FERMO); FERMO = setTimeout(function () { if (!ME) return; var g = ME; chiama('esci', {}).catch(function () {}); ME = null; D = null; show(); entrata('Sei rimasta ferma più di ' + (g.minutiFermo || 10) + ' minuti: rientra con la password.'); }, ((ME.minutiFermo || 10) * 60000)); }
+function entrata(messaggio) {
+  var d = $('#entra');
+  d.innerHTML = '<h3>Omega Segreteria · ' + esc(NOME_SEDE) + '</h3>' + (messaggio ? '<div class="avviso">' + esc(messaggio) + '</div>' : '') + '<form method="dialog" class="form" style="grid-template-columns:1fr" id="entraF"><label>Chi sei<select class="in" id="entraN"><option value="">Carico i nomi…</option></select></label><label>Password<input class="in" type="password" id="entraP" autocomplete="current-password"></label><div class="err" id="entraE" hidden></div><div class="btns"><button class="b" id="entraB" disabled>Entra</button></div></form><p class="src">Dopo ' + 10 + ' minuti senza uso il pannello si chiude da solo e richiede la password.</p>';
+  if (!d.open) d.showModal();
+  chiama('nomi', { sede: SEDE }).then(function (n) { $('#entraN').innerHTML = '<option value="">Scegli il tuo nome</option>' + n.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); $('#entraB').disabled = false; }, function (e) { var x = $('#entraE'); x.hidden = false; x.textContent = e.message; });
+  $('#entraF').addEventListener('submit', function (ev) {
+    ev.preventDefault(); var nome = $('#entraN').value, pw = $('#entraP').value, x = $('#entraE'); if (!nome || !pw) { x.hidden = false; x.textContent = 'Scegli il nome e scrivi la password.'; return; }
+    $('#entraB').disabled = true; x.hidden = true;
+    chiama('entra', { sede: SEDE, nome: nome, password: pw }).then(function (r) { ME = r; d.close(); mosso(); if (r.daCambiare) nuovaPassword(); else { show(); carica(); } }, function (e) { $('#entraB').disabled = false; $('#entraP').value = ''; x.hidden = false; x.textContent = e.message; });
+  });
+}
+function nuovaPassword() {
+  var d = $('#entra');
+  d.innerHTML = '<h3>Scegli la tua password</h3><p class="lead">Sei entrata con un codice provvisorio. Scegli una password tua, di almeno 8 caratteri: la conosci solo tu.</p><form method="dialog" class="form" style="grid-template-columns:1fr" id="pwF"><label>Nuova password<input class="in" type="password" id="pw1" autocomplete="new-password"></label><label>Ripetila<input class="in" type="password" id="pw2" autocomplete="new-password"></label><div class="err" id="pwE" hidden></div><div class="btns"><button class="b">Salva</button></div></form>';
+  if (!d.open) d.showModal();
+  $('#pwF').addEventListener('submit', function (ev) {
+    ev.preventDefault(); var a = $('#pw1').value, b = $('#pw2').value, x = $('#pwE'), err = a.length < 8 ? 'La password deve avere almeno 8 caratteri.' : a !== b ? 'Le due password non sono uguali.' : '';
+    if (err) { x.hidden = false; x.textContent = err; return; }
+    chiama('cambiaPassword', { nuova: a }).then(function () { ME.daCambiare = false; d.close(); toast('Password salvata.'); show(); carica(); }, function (e) { x.hidden = false; x.textContent = e.message; });
+  });
+}
+$('#entra').addEventListener('cancel', function (e) { e.preventDefault(); });
+setInterval(function () { if (ME && D && VISTA === 'oggi' && !document.hidden) show(); }, 60000);
+show(); entrata('');
+</script>
+</body></html>
