@@ -275,7 +275,7 @@ function inTurno(d, m) { var t = meseTurni(d); if (!t) return null; return t.per
 // ---------- remind ----------
 function daRicordare(g) {
   var out = [];
-  (D.servizi || []).forEach(function (s) { if (s.data === g && !s.remind) out.push({ dove: 'servizi', etichetta: 'Servizi', nome: s.socio, cosa: (s.servizio || s.scheda.toLowerCase()) + (s.operatore ? ' con ' + s.operatore : ''), ora: s.ora, scheda: s.scheda, riga: s.riga, colonna: s.colRemind, colNome: s.colNome }); });
+  (D.servizi || []).forEach(function (s) { if (s.data === g && !s.remind && s.colRemind && !s.annullato) out.push({ dove: 'servizi', etichetta: 'Servizi', nome: s.socio, cosa: (s.servizio || s.scheda.toLowerCase()) + (s.operatore ? ' con ' + s.operatore : ''), ora: s.ora, scheda: s.scheda, riga: s.riga, colonna: s.colRemind, colNome: s.colNome }); });
   (D.visite || []).forEach(function (v) { if (v.data === g && !v.annullata) v.posti.forEach(function (p) { if (p.nome && !p.remind) out.push({ dove: 'visite', etichetta: 'Visita medica', nome: p.nome, cosa: 'visita medica', ora: p.ora, scheda: v.scheda, riga: p.riga, colonna: p.colRemind, colNome: p.colNome }); }); });
   (D.reformer || []).forEach(function (l) { if (l.data === g) l.posti.forEach(function (p) { if (p.socio && !p.remind) out.push({ dove: 'reformer', etichetta: 'Reformer', nome: p.socio, cosa: 'lezione di Reformer' + (l.titolo ? ' (' + l.titolo + ')' : ''), ora: l.ora, scheda: D.fonti.reformer.scheda, riga: p.riga, colonna: p.colRemind, colNome: p.colNome }); }); });
   return out.sort(function (a, b) { return (a.ora || '').localeCompare(b.ora || ''); });
@@ -346,7 +346,7 @@ var V = {
   servizi: function () {
     if (!D.servizi) return head('servizi', '') + manca('servizi', 'il file dei servizi');
     return head('servizi', plur(D.servizi.length, 'prenotazione da oggi in poi', 'prenotazioni da oggi in poi')) + '<div class="sec tw">' + (D.servizi.length ? '<table><tr><th>Quando</th><th>Ora</th><th>Socio</th><th>Servizio</th><th>Operatore</th><th>Pagamento</th><th>Remind</th><th>Note</th></tr>' +
-      D.servizi.map(function (s) { return '<tr><td>' + quando(s.data) + '</td><td>' + esc(s.ora) + '</td><td><b>' + esc(s.socio) + '</b></td><td>' + esc(s.servizio || s.scheda) + '</td><td>' + esc(s.operatore) + '</td><td class="nota">' + esc(s.pagamento) + '</td><td>' + (s.remind ? pill('fatto', 'ok') : pill('da fare', s.data <= piu(oggi(), 1) ? 'warn' : '')) + '</td><td class="nota">' + esc(s.note) + '</td></tr>'; }).join('') + '</table>' : '<p class="lead">Nessuna prenotazione in programma.</p>') +
+      D.servizi.map(function (s) { return '<tr><td>' + quando(s.data) + '</td><td>' + esc(s.ora) + '</td><td><b>' + esc(s.socio) + '</b></td><td>' + esc(s.servizio || s.scheda) + '</td><td>' + esc(s.operatore) + '</td><td class="nota">' + esc(s.pagamento) + '</td><td>' + (s.annullato ? pill('annullato', '') : !s.colRemind ? '—' : s.remind ? pill('fatto', 'ok') : pill('da fare', s.data <= piu(oggi(), 1) ? 'warn' : '')) + '</td><td class="nota">' + esc(s.note) + '</td></tr>'; }).join('') + '</table>' : '<p class="lead">Nessuna prenotazione in programma.</p>') +
       '<p class="src">Le nuove prenotazioni per ora si scrivono nel foglio.</p>' + src('servizi') + '</div>';
   },
   visite: function () {
