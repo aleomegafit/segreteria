@@ -1,0 +1,41 @@
+<!doctype html><html lang="it"><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1"><title>Omega Studio · Masterclass</title>
+<link rel="stylesheet" href="masterclass.css">
+<header><strong>Ω Omega <b>Studio</b></strong><div class="modules"><a href="masterclass.html" aria-current="page">Masterclass</a><a href="comunicazioni.html">Comunicazioni</a><a href="benvenuto.html">Benvenuto</a></div><nav><button class=on>Locandina</button><button>WhatsApp</button><button>Calendario</button></nav><button class=mint id=new>＋ Nuova lezione</button></header>
+<main><section><div id=edit><span id=status>Prova</span><h2>Masterclass</h2>
+<div class=row><label>Data<input type=date id=date value=2027-01-10></label><label>Ora<input type=time id=time value="10:30"></label></div>
+<div class=row><label>Club<select id=club><option>San Pietro</option><option>Largo Argentina</option></select></label><label>Edizione<select id=edition><option>Automatica</option><option>Natale</option><option>Prevenzione</option><option>Anniversario</option><option>Estate</option></select></label></div>
+<label>Titolo<input list=courses id=title maxlength=38 value="Tone Circuit"></label><datalist id=courses></datalist><div class=row><label>Categoria<select id=category><option value="Auto">Dal palinsesto</option><option>Cardio</option><option>Tonificazione</option><option>Mind</option><option>Antalgico</option><option>Omega</option></select></label><div id=chip aria-live=polite style="border-left:6px solid;padding:7px;font-size:13px;font-weight:bold"></div></div><label>Foto dal palinsesto<select id=roster></select></label><label>Insegnante<input id=coach maxlength=32></label>
+<label>Sottotitolo · max 35<input id=sub maxlength=35 value="Forza e resistenza"></label>
+<label>Descrizione · max 100<textarea rows=2 maxlength=100 id=desc>Alterna esercizi a corpo libero e con piccoli attrezzi.</textarea></label>
+<label class=pick>↑ Carica foto a mezzo busto<input hidden type=file id=file accept="image/png,image/jpeg,image/webp"></label>
+<small id=info></small>
+<div id=adjust hidden><div class=row><label>Zoom<input id=zoom type=range min=50 max=240 value=100></label><label>Orizzontale<input id=x type=range min=-120 max=120 value=0></label><label>Verticale<input id=y type=range min=-180 max=180 value=0></label></div></div></div>
+<div id=wa hidden><h2>Messaggi WhatsApp</h2><p>Le proposte in grigio sono già nel testo. Personalizzale per questa masterclass e verifica il profilo prima dell’invio.</p>
+<label>Gancio del lancio<textarea rows=3 id=hook></textarea></label>
+<label>Allenatore · esperienza e metodo<textarea rows=4 id=bio></textarea></label>
+<label>La lezione · cosa faremo e perché<textarea rows=5 id=lesson></textarea></label>
+<label>Dettagli dell’edizione<textarea rows=2 id=extra placeholder="Tema del mese, durata o indicazioni utili"></textarea></label>
+<label>Prenotazione<select id=booking><option value="">App Technogym e segreteria</option><option value=app>Solo app Technogym</option><option value=desk>Solo segreteria</option></select></label>
+<p id=warning role=status style="color:#963c12"></p><button class=secondary id=generate>Rigenera entrambi i testi</button>
+<label>Lancio<textarea rows=19 id=launch></textarea></label><button class=primary data-copy=launch>Copia lancio</button>
+<label>Richiamo<textarea rows=15 id=remind></textarea></label><button class=primary data-copy=remind>Copia richiamo</button></div>
+<div id=calendar hidden><h2>Calendario mensile</h2><input id=month type=month value=2027-01><p>Apri una lezione per modificarla. Nel riepilogo compaiono solo quelle approvate, in ordine di data.</p><div id=list></div><button id=summary class=primary>Mostra riepilogo</button></div>
+<div id=savebar><hr><div class=row><button class=secondary id=save>Salva bozza</button><button class=primary id=approve>Approva e salva</button></div></div>
+<p id=note role=status></p><small>Archivio locale di questo browser. Nessun invio automatico.</small></section>
+<article><div class=actions style="margin-bottom:12px"><label style="margin:0">Grafica</label><select aria-label="Grafica" id=layout style="width:auto;margin:0;font-weight:bold"><option value=Auto>Segui edizione</option><option>Classica</option><option>Neve</option><option>Equilibrio</option><option>Galà</option><option>Performance</option></select></div><div id=theme></div><canvas width=2480 height=3508></canvas><div class=actions><button id=jpg class=primary>↓ JPEG WhatsApp</button><button id=a4>↓ PDF A4</button><button id=a3>↓ PDF A3</button></div></article></main>
+<script src="basi.js"></script>
+<script>
+// Pannello di segreteria: testi, profili e foto degli allenatori non stanno su questa pagina. Arrivano dal programma, solo a chi è entrata con la password.
+(async function(){
+ var avviso=function(t){var n=document.getElementById('note');if(n)n.textContent=t};
+ try{
+  if(parent===window||!parent.chiama)throw new Error('fuori');
+  avviso('Carico i materiali…');
+  for(const nome of ['copy.js','studio.js']){const r=await parent.chiama('studioFile',{nome:nome});const s=document.createElement('script');s.textContent=r.testo;document.body.appendChild(s)}
+  avviso('');
+  var q=new URLSearchParams(location.search).get('sede'),c=document.getElementById('club'),v=q==='ARG'?'Largo Argentina':q==='SP'?'San Pietro':'';
+  if(v&&c&&c.value!==v){c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}))}
+  var sveglia=function(){try{parent.mosso()}catch(e){}};['click','keydown','input'].forEach(function(e){document.addEventListener(e,sveglia,true)});
+ }catch(e){avviso(e.message==='fuori'?'Le Masterclass si aprono dal pannello di segreteria, dopo essere entrata con la password.':'Materiali non disponibili: '+e.message)}
+})();
+</script></html>
