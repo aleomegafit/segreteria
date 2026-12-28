@@ -1,0 +1,31 @@
+<!doctype html><html lang="it"><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1"><title>Omega Studio · Benvenuto</title>
+<link rel="stylesheet" href="benvenuto.css">
+<header><strong>Ω Omega <b>Studio</b></strong><div class="modules"><a href="comunicazioni.html">Comunicazioni</a><a href="benvenuto.html" aria-current="page">Benvenuto</a></div><button class=mint id=clear>＋ Nuovo benvenuto</button></header>
+<style>
+#preview{max-width:100%;width:auto;max-height:68vh;object-fit:contain}
+.choices{display:flex;background:#edf2f7;border-radius:10px;padding:4px;gap:4px}
+.choices button{flex:1;background:transparent;padding:12px 3px;font-size:13px}
+.choices [aria-pressed=true]{background:#18384c;color:white}
+#guest{font:18px Bold}#caption{display:block;margin-top:12px}#hint{margin:8px 0 20px}
+@media(max-width:780px){#preview{max-height:39vh}header{justify-content:center}.modules{order:3}header strong{font-size:17px}}
+</style>
+<main><section><h2>Benvenuto standard</h2>
+<label>Nome dell’ospite<input id=guest placeholder="Es. Francesca" maxlength=64 autocomplete=off></label>
+<div class=row><label>Saluto<select id=greeting><option>Benvenuto</option><option>Benvenuta</option><option>Bentornato</option><option>Bentornata</option><option>Benvenuti</option><option>Benvenute</option></select></label>
+<label>Club<select id=site><option>Largo Argentina</option><option>San Pietro</option></select></label></div>
+<label>Tipo di visita</label><div class=choices id=visit><button>Prima visita</button><button>Benvenuto / prova</button></div>
+<p id=hint aria-live=polite></p>
+<label>Orientamento</label><div class=choices id=direction><button>Verticale</button><button>Orizzontale</button></div>
+<label>Formato<select id=size><option>Stampa A4 / A3</option><option>Schermo 4:3</option><option>Schermo 16:9</option></select></label>
+<p>Per Largo Argentina trovi già selezionato l’orizzontale. Puoi cambiare orientamento per entrambe le sedi.</p>
+<small>Il nome viene usato solo per l’anteprima e il file scaricato. Nessun salvataggio automatico.</small>
+</section>
+<article><strong>Anteprima</strong><small id=caption></small><canvas id=preview aria-label="Anteprima benvenuto"></canvas>
+<div class=actions id=exports></div><div id=note role=status></div></article></main>
+<script src="cornice.js"></script><script src="pdf.js"></script><script src="benvenuto.js"></script></html>
+<script>
+// Aggiunta per il pannello di segreteria: sede già scelta e pannello tenuto "sveglio" mentre si lavora qui dentro.
+(function(){try{var s=new URLSearchParams(location.search).get('sede'),c=document.getElementById('club')||document.getElementById('site'),v=s==='ARG'?'Largo Argentina':s==='SP'?'San Pietro':'';
+if(v&&c){for(var i=0;i<c.options.length;i++)if(c.options[i].textContent===v){c.selectedIndex=i;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}}
+var sveglia=function(){try{if(parent!==window&&parent.mosso)parent.mosso()}catch(e){}};['click','keydown','input'].forEach(function(e){document.addEventListener(e,sveglia,true)})}catch(e){}})();
+</script>

@@ -1,0 +1,31 @@
+<!doctype html><html lang="it"><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1"><title>Omega Studio · Comunicazioni</title>
+<link rel="stylesheet" href="comunicazioni.css">
+<header><strong>Ω Omega <b>Studio</b></strong><div class="modules"><a href="comunicazioni.html" aria-current="page">Comunicazioni</a><a href="benvenuto.html">Benvenuto</a></div><button class=mint id=fresh>＋ Nuovo avviso</button></header>
+<style>
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seasons button{font-size:12px;padding:4px 3px 8px;border:1px solid #d5dfe6}.seasons [aria-pressed=true]{border-color:#163c51;box-shadow:0 0 0 1px #163c51;background:#f2faf9}.seasons canvas{width:100%;margin:0 0 6px;box-shadow:none;border-radius:5px}
+#formats{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}#formats button{background:transparent;font-size:13px;padding:9px}#formats [aria-pressed=true]{background:white}
+#art{width:auto;max-height:68vh;max-width:100%;object-fit:contain}#note{color:#8f3418}summary{cursor:pointer;font-weight:bold}details{margin-top:16px}.archive{padding:9px 0;border-bottom:1px solid #dae2ea;display:flex;align-items:center;gap:8px}.archive button:first-child{text-align:left;flex:1;overflow-wrap:anywhere}#copy{margin-left:auto}h2{font-size:20px}label,summary{font-size:13px}
+@media(max-width:780px){#art{max-height:40vh}article{padding:9px}#formats button{padding:8px 6px}header{justify-content:center}header strong{font-size:17px}.modules{order:3}header{column-gap:20px}}
+.seasons button:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px}.seasons button:last-child canvas{width:66px;margin:0}</style>
+<main><section><h2>Comunicazioni ai soci</h2>
+<div class=row><label>Modello<select id=kind><option>Informativa</option><option>Attenzione</option><option>Regolamento</option><option>Accoglienza</option><option selected>Calendario</option><option>Digitale</option></select></label>
+<label>Club<select id=club><option>Entrambi i club</option><option>San Pietro</option><option>Largo Argentina</option></select></label></div>
+<label>Stile grafico</label><div class=seasons id=seasons></div>
+<label>Titolo<input id=headline maxlength=72></label>
+<label>Messaggio<textarea id=body rows=4 maxlength=360></textarea></label>
+<small>Per evidenziare date o istruzioni, separa le due colonne con | e vai a capo per ogni riga.</small>
+<label>Nota o saluto<textarea id=foot rows=2 maxlength=160></textarea></label>
+<label>Link per il QR code (facoltativo)<input id=url type=url maxlength=350 placeholder="https://…"></label>
+<div class=actions style="margin-top:18px"><button class=primary id=save>Salva una copia</button><button class=secondary id=copy>Copia testo</button></div>
+<details id=drawer><summary id=count>Archivio locale</summary><p>Le copie restano su questo browser.</p><div id=historyList></div></details><p role=status id=result></p>
+</section>
+<article><div id=formats><button>Stampa</button><button>WhatsApp</button><button>Storia</button><button>TV 16:9</button></div>
+<canvas id=art aria-label="Anteprima comunicazione"></canvas>
+<div class=actions id=downloads></div><div role=alert id=note></div></article></main>
+<script src="cornice.js"></script><script src="pdf.js"></script><script src="qr.js"></script><script src="comunicazioni.js"></script></html>
+<script>
+// Aggiunta per il pannello di segreteria: sede già scelta e pannello tenuto "sveglio" mentre si lavora qui dentro.
+(function(){try{var s=new URLSearchParams(location.search).get('sede'),c=document.getElementById('club')||document.getElementById('site'),v=s==='ARG'?'Largo Argentina':s==='SP'?'San Pietro':'';
+if(v&&c){for(var i=0;i<c.options.length;i++)if(c.options[i].textContent===v){c.selectedIndex=i;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}}
+var sveglia=function(){try{if(parent!==window&&parent.mosso)parent.mosso()}catch(e){}};['click','keydown','input'].forEach(function(e){document.addEventListener(e,sveglia,true)})}catch(e){}})();
+</script>
