@@ -202,6 +202,7 @@ var MENU = [
   ['', [['oggi', 'Oggi']]],
   ['Banco', [['accessi', 'Accessi'], ['ospiti', 'Ospiti di oggi'], ['attivita', 'Controlli e attività'], ['asciugamani', 'Asciugamani']]],
   ['Servizi', [['servizi', 'Prenotazioni servizi'], ['visite', 'Visite mediche'], ['reformer', 'Reformer'], ['remind', 'Remind']]],
+  ['Comunicazione', [['studio', 'Omega Studio']]],
   ['Backoffice', [['inventari', 'Inventari'], ['pos', 'Chiusura POS'], ['turni', 'Turni'], ['sostituzioni', 'Sostituzioni']]]];
 var MENU_DIR = ['Direzione', [['verifica', 'Verifica dei file'], ['registro', 'Registro'], ['persone', 'Persone e password'], ['email', 'Email del mattino']]];
 var TIT = {}; MENU.concat([MENU_DIR]).forEach(function (g) { g[1].forEach(function (m) { TIT[m[0]] = m[1]; }); });
@@ -410,6 +411,15 @@ var V = {
       nomi.map(function (k) { var r = righe[k]; return '<tr><td><b>' + esc(r.nome) + '</b><br><small style="color:var(--muted)">' + esc(r.ruolo) + '</small></td>' + giorni.map(function (g) { var c = r.g[g]; return '<td>' + (!c ? '<span style="color:var(--muted)">?</span>' : c.o ? '<b>' + esc(c.sigla || '·') + '</b><br><small style="color:var(--muted)">' + c.o[0] + '–' + c.o[1] + '</small>' : c.altro ? pill(c.altro, 'warn') : '<span style="color:var(--muted)">—</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' + src('turni') + '</div>' +
       '<div class="sec tw"><h4>Orari dei turni</h4><table><tr><th></th><th>Lun–ven</th><th>Sabato</th><th>Domenica</th></tr>' + leg + '</table><p class="src">I turni si cambiano nel foglio: il pannello li legge soltanto.</p></div>';
   },
+  // Omega Studio: le pagine stanno nella cartella studio/ accanto a questa pagina e si aprono qui dentro. Non passano dal programma.
+  studio: function () {
+    var m = U.studio === 'benvenuto' ? 'benvenuto' : 'comunicazioni', src = studioSrc();
+    return head('studio', 'avvisi e cartelli di benvenuto, pronti da stampare o da mandare') +
+      '<div class="chips" style="margin-bottom:10px"><button class="chip" data-act="studio" data-v="comunicazioni" aria-pressed="' + (m === 'comunicazioni') + '">Comunicazioni<small>avvisi per soci, bacheca, storie e TV</small></button>' +
+      '<button class="chip" data-act="studio" data-v="benvenuto" aria-pressed="' + (m === 'benvenuto') + '">Benvenuto<small>il cartello con il nome di chi arriva</small></button></div>' +
+      '<iframe id="studioF" data-src="' + src + '" src="' + src + '" title="Omega Studio" style="width:100%;height:calc(100vh - 215px);min-height:660px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>' +
+      '<p class="src">Le copie degli avvisi restano su questo PC e in questo browser: scarica sempre il file finito. Le locandine delle Masterclass arrivano in un secondo momento.</p>';
+  },
   asciugamani: function () { return fuori('asciugamani', 'L\'applicazione degli asciugamani'); },
   sostituzioni: function () {
     if (D.sostituzioni === undefined) return fuori('sostituzioni', 'L\'applicazione delle sostituzioni');   // programma non ancora aggiornato
@@ -452,6 +462,7 @@ function fuori(k, nome) {
   var l = D.link && D.link[k];
   return head(k, '') + '<div class="sec">' + (l ? '<p class="lead">' + esc(nome) + ' resta quella di sempre e si apre in una scheda a parte.</p><a class="b" style="text-decoration:none;display:inline-block" href="' + esc(l) + '" target="_blank" rel="noopener" data-nota="aperta l\'applicazione ' + k + '">Apri ' + esc(TIT[k]) + '</a>' : '<p class="lead">' + esc(nome) + ' resta quella di sempre. Il collegamento da qui non è ancora stato inserito: per ora aprila come hai sempre fatto.</p>') + '</div>';
 }
+function studioSrc() { return 'studio/' + (U.studio === 'benvenuto' ? 'benvenuto' : 'comunicazioni') + '.html?sede=' + SEDE; }
 function rigaControllo(c) {
   var ok = fattoOggi(c), tardi = !ok && c.ora && minuti(c.ora) <= adessoMin();
   return '<div class="row ' + (ok ? 'done' : tardi ? 'late' : '') + '"><span class="t">' + esc(c.ora) + '</span><div class="d"><b>' + esc(c.cosa) + '</b><small>' + esc(c.giorni.join(', ') || c.frequenza) + (c.chi ? ' · ' + esc(c.chi) : '') + (!ok && c.ultimo ? ' · ultimo: ' + gm(c.ultimo) : '') + '</small></div>' +
@@ -473,6 +484,7 @@ function show() {
   $('#barra').innerHTML = U.indietro && Date.now() - U.indietro < 9 * 60000 ? '<button class="b sm ghost" data-act="annulla">↩ Torna indietro: annulla l\'ultima cosa che hai scritto</button>' : '';
   var dir = MENU_DIR[1].some(function (m) { return m[0] === k; });
   if (!D && !dir) { $('#view').innerHTML = '<div class="sec"><p class="lead">Leggo i file di ' + esc(NOME_SEDE) + '…</p></div>'; return; }
+  if (k === 'studio' && $('#studioF') && $('#studioF').getAttribute('data-src') === studioSrc()) return;   // non ricaricare lo Studio mentre ci si lavora
   try { $('#view').innerHTML = V[k](); } catch (e) { $('#view').innerHTML = '<div class="sec"><div class="err">Questa maschera non riesce a mostrarsi: ' + esc(e.message) + '</div></div>'; }
 }
 window.addEventListener('hashchange', function () {
@@ -486,7 +498,7 @@ function caricaPersone() { U.pers = null; chiama('persone', {}).then(function (r
 // ---------- azioni ----------
 function numero(s) { s = String(s == null ? '' : s).trim(); if (s === '') return ''; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); return isNaN(+s) ? NaN : +s; }
 var A = {
-  aggiorna: function () { carica(true); }, ref: function (v) { U.ref = v; show(); }, posData: function (v) { U.posData = v; show(); }, apriChiudi: function (v) { U.chiudi = v ? +v : null; show(); },
+  aggiorna: function () { carica(true); }, ref: function (v) { U.ref = v; show(); }, posData: function (v) { U.posData = v; show(); }, studio: function (v) { U.studio = v; show(); }, apriChiudi: function (v) { U.chiudi = v ? +v : null; show(); },
   controllo: function (v) { var c = D.controlli.filter(function (x) { return x.riga === +v; })[0]; if (c) scrivi('controllo', { riga: c.riga, nome: c.cosa }, 'Controllo segnato'); },
   nuova: function () { var cosa = $('#nvCosa').value.trim(); if (!cosa) return toast('Scrivi che cosa c\'è da fare.'); scrivi('attivitaNuova', { cosa: cosa, chi: $('#nvChi').value.trim() || 'Tutti', priorita: $('#nvPri').value, scadenza: $('#nvScad').value }, 'Attività aggiunta'); },
   chiudi: function (v) { var a = D.attivita.filter(function (x) { return x.riga === +v; })[0], nota = $('#chNota').value.trim(); if (!nota) return toast('Per salvare serve l\'esito.'); U.chiudi = null; scrivi('attivitaChiudi', { riga: a.riga, cosa: a.cosa, stato: $('#chSt').value, nota: nota }, 'Esito salvato'); },
