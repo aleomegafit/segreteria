@@ -413,12 +413,12 @@ var V = {
   },
   // Omega Studio: le pagine stanno nella cartella studio/ accanto a questa pagina e si aprono qui dentro. Non passano dal programma.
   studio: function () {
-    var m = U.studio === 'benvenuto' ? 'benvenuto' : 'comunicazioni', src = studioSrc();
-    return head('studio', 'avvisi e cartelli di benvenuto, pronti da stampare o da mandare') +
-      '<div class="chips" style="margin-bottom:10px"><button class="chip" data-act="studio" data-v="comunicazioni" aria-pressed="' + (m === 'comunicazioni') + '">Comunicazioni<small>avvisi per soci, bacheca, storie e TV</small></button>' +
+    var m = STUDIO_MOD(), src = studioSrc();
+    return head('studio', 'masterclass, avvisi e cartelli di benvenuto, pronti da stampare o da mandare') +
+      '<div class="chips" style="margin-bottom:10px"><button class="chip" data-act="studio" data-v="masterclass" aria-pressed="' + (m === 'masterclass') + '">Masterclass<small>locandina, messaggi WhatsApp e calendario</small></button><button class="chip" data-act="studio" data-v="comunicazioni" aria-pressed="' + (m === 'comunicazioni') + '">Comunicazioni<small>avvisi per soci, bacheca, storie e TV</small></button>' +
       '<button class="chip" data-act="studio" data-v="benvenuto" aria-pressed="' + (m === 'benvenuto') + '">Benvenuto<small>il cartello con il nome di chi arriva</small></button></div>' +
       '<iframe id="studioF" data-src="' + src + '" src="' + src + '" title="Omega Studio" style="width:100%;height:calc(100vh - 215px);min-height:660px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>' +
-      '<p class="src">Le copie degli avvisi restano su questo PC e in questo browser: scarica sempre il file finito. Le locandine delle Masterclass arrivano in un secondo momento.</p>';
+      '<p class="src">Bozze e copie restano su questo PC e in questo browser: scarica sempre il file finito. Niente parte da solo verso i soci.</p>';
   },
   asciugamani: function () { return fuori('asciugamani', 'L\'applicazione degli asciugamani'); },
   sostituzioni: function () {
@@ -462,7 +462,8 @@ function fuori(k, nome) {
   var l = D.link && D.link[k];
   return head(k, '') + '<div class="sec">' + (l ? '<p class="lead">' + esc(nome) + ' resta quella di sempre e si apre in una scheda a parte.</p><a class="b" style="text-decoration:none;display:inline-block" href="' + esc(l) + '" target="_blank" rel="noopener" data-nota="aperta l\'applicazione ' + k + '">Apri ' + esc(TIT[k]) + '</a>' : '<p class="lead">' + esc(nome) + ' resta quella di sempre. Il collegamento da qui non è ancora stato inserito: per ora aprila come hai sempre fatto.</p>') + '</div>';
 }
-function studioSrc() { return 'studio/' + (U.studio === 'benvenuto' ? 'benvenuto' : 'comunicazioni') + '.html?sede=' + SEDE; }
+function STUDIO_MOD() { return U.studio === 'benvenuto' || U.studio === 'masterclass' ? U.studio : 'comunicazioni'; }
+function studioSrc() { return 'studio/' + STUDIO_MOD() + '.html?sede=' + SEDE; }
 function rigaControllo(c) {
   var ok = fattoOggi(c), tardi = !ok && c.ora && minuti(c.ora) <= adessoMin();
   return '<div class="row ' + (ok ? 'done' : tardi ? 'late' : '') + '"><span class="t">' + esc(c.ora) + '</span><div class="d"><b>' + esc(c.cosa) + '</b><small>' + esc(c.giorni.join(', ') || c.frequenza) + (c.chi ? ' · ' + esc(c.chi) : '') + (!ok && c.ultimo ? ' · ultimo: ' + gm(c.ultimo) : '') + '</small></div>' +
