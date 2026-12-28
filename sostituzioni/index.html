@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: una colonna da telefono, testata blu del marchio, schede a lista con lo stato sul bordo sinistro */
+:root{--ink:#16303d;--soft:#5b727e;--bg:#f2f6f8;--card:#fff;--line:#d5e0e6;--brand:#1e3c4c;--accent:#31719c;--sky:#8fc0de;--onbrand:#fff;
+--warn:#b86a00;--ok:#1f7a4d;--bad:#b3362b;--info:#31719c;--mute:#7b8b94;
+--disp:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6eef2;--soft:#9db1bc;--bg:#0f1c23;--card:#172a34;--line:#2a424e;--brand:#12262f;--accent:#6fb0dc;--sky:#8fc0de;--onbrand:#eaf3f8;--warn:#f0a94a;--ok:#5fcf97;--bad:#f08a7f;--info:#6fb0dc;--mute:#8497a1;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e6eef2;--soft:#9db1bc;--bg:#0f1c23;--card:#172a34;--line:#2a424e;--brand:#12262f;--accent:#6fb0dc;--sky:#8fc0de;--onbrand:#eaf3f8;--warn:#f0a94a;--ok:#5fcf97;--bad:#f08a7f;--info:#6fb0dc;--mute:#8497a1;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body)}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;margin:0;letter-spacing:.01em}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--brand);color:var(--onbrand);padding:18px 16px 14px}
+.top .in,.wrap{max-width:560px;margin:0 auto}
+.top h1{font-size:30px;line-height:1;text-transform:uppercase}
+.top p{margin:4px 0 0;color:var(--sky);font-size:14px}
+.demo{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.demo .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.demo small{color:var(--soft)}
+.demo label{display:flex;gap:8px;align-items:center;font-weight:600;flex-wrap:wrap}
+select,input[type=date],textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;max-width:100%}
+</style>
+<style>
+.top .in{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.top button{min-height:40px;border:1px solid var(--sky);background:transparent;color:var(--onbrand);border-radius:9px;padding:6px 12px;font-weight:600;cursor:pointer}
+.busy .b,.busy .tabs button,.busy .top button{opacity:.5;pointer-events:none}
+#lpin{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;font-size:20px;letter-spacing:.3em;width:9em}
+.c label{font-weight:600}
+#avviso{background:var(--card);border:1.5px solid var(--bad);color:var(--bad);border-radius:10px;padding:10px 12px;font-weight:600;margin:0}
+</style>
+<header class="top"><div class="in">
+  <div><h1>Sostituzioni</h1><p>Omega Fitness Club · <span id="chi">…</span></p></div>
+  <div class="acts"><button data-act="aggiorna">Aggiorna</button><button data-act="esci">Esci</button></div>
+</div></header>
+<style>
+.wrap{padding:14px 16px 48px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .tabs button[aria-selected=true]{color:#0f1c23}
+h2.sec{font-size:20px;text-transform:uppercase;color:var(--soft);margin-top:6px}
+.list{display:flex;flex-direction:column;gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--st,var(--line));border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.c .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.when{font-family:var(--disp);font-size:22px;line-height:1.05;font-variant-numeric:tabular-nums}
+.what{color:var(--soft);font-size:15px}
+.pill{font-size:13px;font-weight:600;border:1.5px solid var(--st);color:var(--st);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.chip{font-size:12px;font-weight:600;background:var(--brand);color:var(--onbrand);border-radius:5px;padding:2px 7px;text-transform:uppercase;letter-spacing:.04em}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.b{min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .b.pri{color:#0f1c23}
+.share{background:var(--bg);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.share pre{margin:0;font:inherit;font-size:14px;white-space:pre-wrap}
+.empty{color:var(--soft);padding:6px 2px}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;color:var(--soft)}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,26,.6)}
+.f{padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.f h2{font-size:26px;text-transform:uppercase}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:8px}
+legend{font-weight:600;padding:0 6px}
+.f label{display:flex;gap:8px;align-items:center;min-height:36px;flex-wrap:wrap}
+.f textarea{width:100%}.err{color:var(--bad);font-weight:600;margin:0}
+</style>
+<main class="wrap">
+  <p id="avviso" hidden></p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="vista" class="list"><p class="empty">Carico…</p></div>
+</main>
+<dialog id="dlg"><div class="f" id="dbody"></div></dialog>
+<script>
+var R="<?= r ?>";if(R.indexOf('?')>=0)R=new URLSearchParams(location.search).get('r')||'';
+var K='';try{K=localStorage.getItem('omega_sost_k')||''}catch(e){}
+function salvaK(k){K=k;try{k?localStorage.setItem('omega_sost_k',k):localStorage.removeItem('omega_sost_k')}catch(e){}}
+const API='https://script.google.com/macros/s/AKfycbwxLEr7LkDjXml0NKVvoa2STsPYbAd0vcnZBZuIob-vtoArGr2IsZqpUHtF25r8kG2M/exec';
+const GG=['DOM','LUN','MAR','MER','GIO','VEN','SAB'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>{const d=dt(s);return GG[d.getDay()].toLowerCase()+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1)};
+const piu=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+let ST=null,U={tab:'a',share:''},D=null;
+function lezioni(chi,da,a,sede){const out=[];if(!da||!a||a<da)return out;
+  for(let g=da,i=0;g<=a&&i<90;g=piu(g,1),i++){const w=GG[dt(g).getDay()];
+    ST.slots.forEach(s=>{if(s.chi===chi&&s.gg.includes(w)&&(!sede||s.sede===sede))out.push({data:g,sede:s.sede,ora:s.ora,corso:s.corso,sala:s.sala,chi})})}
+  return out.sort((x,y)=>(x.data+x.ora).localeCompare(y.data+y.ora))}
+const tipo=()=>ST.me.ruolo[0],sedeMia=()=>tipo()==='I'?null:ST.me.ruolo.slice(2);
+const LAB={CERCA:['Cerca sostituto','warn'],ATTESA:['Aspetta conferma','info'],APPROVARE:['Da approvare','accent'],OK:['Approvata','ok'],NO:['Rifiutata','bad'],ANN:['Annullata','mute']};
+const viva=r=>['CERCA','ATTESA','APPROVARE','OK'].includes(r.stato);
+const trova=l=>ST.rich.find(r=>viva(r)&&r.chi===l.chi&&r.data===l.data&&r.ora===l.ora&&r.sede===l.sede&&r.corso===l.corso);
+const link=r=>location.origin+location.pathname+'?r='+r.id;
+function msg(r){const t=ST.sedi[r.sede]+' · '+fmt(r.data)+' · '+r.ora+'\n'+r.corso+(r.sala?' (sala '+r.sala+')':'');
+  if(r.stato==='OK')return 'SOSTITUZIONE APPROVATA\n'+t+'\n'+r.sost+' al posto di '+r.chi+'\nOk di '+r.resp;
+  if(r.stato==='ATTESA')return 'Ciao '+r.sost+', puoi sostituire '+r.chi+'?\n'+t+'\nConferma qui: '+link(r);
+  return 'CERCO SOSTITUTO\n'+t+'\nAl posto di '+r.chi+'\nChi può si propone qui: '+link(r)}
+function card(r){const me=ST.me.nome,T=tipo(),mia=sedeMia()===r.sede,[lab,cls]=LAB[r.stato]||[r.stato,'mute'];
+  const b=(act,t,c)=>'<button class="b '+(c||'')+'" data-act="'+act+'" data-id="'+esc(r.id)+'">'+t+'</button>';
+  let a='';
+  if(T==='I'){
+    if(r.stato==='ATTESA'&&r.sost===me)a+=b('conferma','Confermo, ci sono','pri')+b('nonposso','Non posso');
+    if(r.stato==='CERCA'&&r.chi!==me)a+=b('propongo','Mi propongo','pri');
+    if(r.chi===me&&r.stato==='CERCA')a+=b('gruppo','Manda sul gruppo','pri');
+    if(r.chi===me&&r.stato==='ATTESA')a+=b('gruppo','Avvisa il collega','pri');
+    if(r.chi===me&&['CERCA','ATTESA','APPROVARE'].includes(r.stato))a+=b('annulla','Annulla richiesta');
+  }else if(mia){
+    if(r.stato==='APPROVARE'&&T==='R')a+=b('approva','Approva','pri')+b('rifiuta','Rifiuta');
+    if(r.stato==='CERCA')a+=b('assegna','Assegna sostituto','pri')+b('gruppo','Manda sul gruppo');
+    if(r.stato==='ATTESA')a+=(T==='R'?b('approva','Approva subito','pri'):'')+b('gruppo','Ricorda al collega');
+    if(r.stato==='OK')a+=b('gruppo',"Pubblica l'ok sul gruppo",'pri')+(T==='R'?b('revoca','Annulla approvazione'):'');
+  }
+  const chi=r.sost?'<b>'+esc(r.sost)+'</b> al posto di '+esc(r.chi):'Al posto di <b>'+esc(r.chi)+'</b>';
+  const sh=U.share===r.id?'<div class="share"><pre>'+esc(msg(r))+'</pre><div class="acts"><a class="b pri" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg(r))+'">Apri WhatsApp</a>'+b('copia','Copia il messaggio')+'</div></div>':'';
+  return '<article class="c" style="--st:var(--'+cls+')"><div class="h"><div><div class="when">'+fmt(r.data)+' · '+esc(r.ora)+'</div><div class="what">'+esc(r.corso)+(r.sala?' · sala '+esc(r.sala):'')+'</div></div><span class="chip">'+esc(ST.sedi[r.sede])+'</span></div>'
+    +'<div>'+chi+'</div><div><span class="pill">'+lab+(r.stato==='ATTESA'?' di '+esc(r.sost):'')+(r.urg?' · urgenza':'')+'</span></div>'
+    +(r.nota?'<div class="what">Nota: '+esc(r.nota)+'</div>':'')+(a?'<div class="acts">'+a+'</div>':'')+sh+'</article>'}
+const blocco=(t,rs,vuoto)=>'<h2 class="sec">'+t+'</h2>'+(rs.length?rs.map(card).join(''):'<p class="empty">'+vuoto+'</p>');
+const ord=(x,y)=>(x.data+x.ora).localeCompare(y.data+y.ora);
+function render(){if(!ST)return;const T=tipo(),me=ST.me.nome,og=ST.oggi,dal=R&&ST.rich.find(r=>r.id===R),rs=ST.rich.filter(r=>r!==dal).sort(ord);
+  $('#chi').textContent=me;
+  const tocca=T==='I'?rs.filter(r=>r.data>=og&&((r.stato==='ATTESA'&&r.sost===me)||(r.stato==='CERCA'&&r.chi!==me))):rs.filter(r=>r.stato==='APPROVARE'||r.stato==='CERCA');
+  const tab=T==='I'?[['a','Le mie lezioni'],['b','Richieste ('+tocca.length+')']]:[['a','Da gestire ('+tocca.length+')'],['b','Foglio sostituzioni']];
+  $('#tabs').innerHTML=tab.map(([k,t])=>'<button role="tab" data-tab="'+k+'" aria-selected="'+(U.tab===k)+'">'+t+'</button>').join('');
+  let h='';
+  if(T!=='I'&&U.tab==='a'){
+    h=(T==='R'?'<div class="acts"><button class="b" data-act="urgenza">Registra un\'urgenza</button></div>':'')
+      +blocco('Da approvare',rs.filter(r=>r.stato==='APPROVARE'),'Niente da approvare.')
+      +blocco('Senza sostituto',rs.filter(r=>r.stato==='CERCA'),'Nessuna lezione scoperta.')
+      +blocco('In attesa del collega',rs.filter(r=>r.stato==='ATTESA'),'Nessuna.')
+      +blocco('Chiuse, ultime due settimane',rs.filter(r=>!['APPROVARE','CERCA','ATTESA'].includes(r.stato)).reverse(),'Ancora nessuna.');
+  }else if(T!=='I'){
+    const ok=rs.filter(r=>r.stato==='OK');
+    h='<div class="acts"><a class="b" target="_blank" rel="noopener" href="'+esc(ST.foglio||'#')+'">Apri il foglio completo</a></div><div class="tbl"><table><tr><th>Giorno</th><th>Orario</th><th>Lezione</th><th>Trainer di ruolo</th><th>Sostituzione</th></tr>'
+      +(ok.length?ok.map(r=>'<tr><td>'+fmt(r.data)+'</td><td>'+esc(r.ora)+'</td><td>'+esc(r.corso)+'</td><td>'+esc(r.chi)+'</td><td>'+esc(r.sost)+'</td></tr>').join(''):'<tr><td colspan="5">Nessuna sostituzione approvata nelle ultime due settimane.</td></tr>')+'</table></div>';
+  }else if(U.tab==='a'){
+    const ls=lezioni(me,og,piu(og,13));
+    h='<h2 class="sec">Prossimi 14 giorni</h2>'+(ls.length?ls.map((l,i)=>{const r=trova(l);
+      return '<article class="c" style="--st:var(--'+(r?LAB[r.stato][1]:'line')+')"><div class="h"><div><div class="when">'+fmt(l.data)+' · '+esc(l.ora)+'</div><div class="what">'+esc(l.corso)+(l.sala?' · sala '+esc(l.sala):'')+'</div></div><span class="chip">'+esc(ST.sedi[l.sede])+'</span></div>'
+        +(r?'<div><span class="pill">'+LAB[r.stato][0]+(r.sost?' · '+esc(r.sost):'')+'</span></div>':'<div class="acts"><button class="b" data-act="chiedi" data-i="'+i+'">Chiedi sostituzione</button></div>')+'</article>'}).join(''):'<p class="empty">Nessuna lezione a palinsesto con il tuo nome. Se non torna, dillo al responsabile.</p>');
+  }else{
+    h=blocco('Tocca a te',tocca,'Nessuno ti ha chiesto niente.')+blocco('Le tue richieste',rs.filter(r=>r.chi===me&&r.data>=og),'Non hai richieste aperte.')
+      +blocco('Dove sostituisci',rs.filter(r=>r.sost===me&&r.stato!=='ATTESA'&&r.data>=og),'Nessuna.');
+  }
+  $('#vista').innerHTML=(dal?blocco('Dal gruppo',[dal],''):R&&!U.chiusa?'<p class="empty">La richiesta del link non è tra quelle che puoi vedere, o è vecchia.</p>':'')+h}
+const coll=(escl,id)=>'<select id="'+id+'"><option value="">Scegli il collega</option>'+ST.nomi.filter(n=>n!==escl).map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>';
+const piede=(act,t)=>'<p class="err" id="err" hidden></p><div class="acts"><button class="b pri" data-act="'+act+'">'+t+'</button><button class="b" data-act="chiudi">Chiudi</button></div>';
+function apri(h){$('#dbody').innerHTML=h;$('#dlg').showModal()}
+function dlgChiedi(l){D={l};
+  apri('<h2>Chiedi sostituzione</h2><div><b>'+esc(ST.sedi[l.sede])+'</b> · '+fmt(l.data)+' · '+esc(l.ora)+' · '+esc(l.corso)+'</div>'
+  +'<fieldset><legend>Quanto</legend><label><input type="radio" name="tipo" id="t1" checked> Solo questa lezione</label><label><input type="radio" name="tipo" id="t2"> Un periodo, tutte le mie lezioni</label>'
+  +'<div id="per" hidden><label for="dal">Dal <input type="date" id="dal" value="'+l.data+'"></label><label for="al">Al <input type="date" id="al" value="'+piu(l.data,6)+'"></label><div class="what" id="conta"></div></div></fieldset>'
+  +'<fieldset><legend>Sostituto</legend><label><input type="radio" name="so" id="s1" checked> Ho già un collega</label>'+coll(l.chi,'coll')+'<label><input type="radio" name="so" id="s2"> Non ce l\'ho, va sul gruppo</label></fieldset>'
+  +'<label for="nota">Nota</label><textarea id="nota" rows="2" maxlength="200"></textarea>'+piede('invia','Invia richiesta'));agg()}
+function righe(){const l=D.l;return $('#t2').checked?lezioni(l.chi,$('#dal').value<ST.oggi?ST.oggi:$('#dal').value,$('#al').value).filter(x=>!trova(x)):[l]}
+function agg(){if(!$('#t1'))return;const p=$('#t2').checked;$('#per').hidden=!p;$('#coll').hidden=$('#s2').checked;
+  if(p){const n=righe();$('#conta').textContent=n.length?'Prende '+n.length+' lezioni: '+n.map(x=>fmt(x.data)+' '+x.ora).join(', '):'Nessuna lezione in queste date.'}}
+function dlgUrg(){const R=sedeMia(),ns=[...new Set(ST.slots.filter(s=>s.sede===R).map(s=>s.chi))].sort();D={urg:1};
+  apri('<h2>Registra un\'urgenza</h2><div class="what">Per le sostituzioni arrivate direttamente a te. Entra già approvata.</div>'
+  +'<label for="uchi">Istruttore assente</label><select id="uchi">'+ns.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
+  +'<label for="udata">Giorno</label><input type="date" id="udata" value="'+ST.oggi+'"><label for="ulez">Lezione</label><select id="ulez"></select>'
+  +'<label for="usost">Chi lo sostituisce</label>'+coll('','usost')+piede('urgok','Registra come approvata'));aggU()}
+function aggU(){if(!$('#uchi'))return;D.ls=lezioni($('#uchi').value,$('#udata').value,$('#udata').value,sedeMia());
+  $('#ulez').innerHTML=D.ls.length?D.ls.map((l,i)=>'<option value="'+i+'">'+esc(l.ora+' · '+l.corso)+'</option>').join(''):'<option value="">Nessuna lezione quel giorno</option>'}
+const errore=t=>{$('#err').textContent=t;$('#err').hidden=false};
+function avviso(t){$('#avviso').textContent=t||'';$('#avviso').hidden=!t}
+function rpc(act,p){document.body.classList.add('busy');
+  return new Promise(res=>{const ko=()=>res({err:'Connessione persa. Riprova.'});
+    if(window.google&&google.script)google.script.run.withSuccessHandler(res).withFailureHandler(ko).api(K,act,p||null);
+    else fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:K,act:act,p:p||null})}).then(r=>r.json()).then(res).catch(ko)})
+  .then(s=>{document.body.classList.remove('busy');return s||{}})}
+function call(act,p){return rpc(act,p).then(s=>{if(s.k)salvaK(s.k);
+  if(s.me){ST=s;if(R&&!U.visto){U.visto=1;if(tipo()==='I')U.tab='b'}}
+  if(s.fuori){salvaK('');login();return s}
+  avviso(s.err);render();return s})}
+function login(){ST=null;$('#tabs').innerHTML='';$('#chi').textContent='accesso';$('#vista').innerHTML='<p class="empty">Carico…</p>';
+  rpc('nomi').then(s=>{avviso(s.err);$('#vista').innerHTML='<div class="c"><h2 class="sec">Entra</h2><label for="lnome">Chi sei</label><select id="lnome"><option value="">Scegli il tuo nome</option>'+(s.nomi||[]).map(n=>'<option>'+esc(n)+'</option>').join('')
+    +'</select><label for="lpin">Il tuo PIN</label><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="6"><div class="acts"><button class="b pri" data-act="entra">Entra</button></div><div class="what">Questo telefono ti ricorda finché può. Se te lo richiede, rimetti il PIN.</div></div>'})}
+document.addEventListener('change',e=>{agg();if(['uchi','udata'].includes(e.target.id))aggU()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
+  if(t.dataset.act==='entra'){const n=$('#lnome').value,p=$('#lpin').value.trim();if(!n||!p)return avviso('Scegli il nome e scrivi il PIN.');return call('entra',{nome:n,pin:p})}
+  if(t.dataset.act==='esci'){salvaK('');return login()}
+  if(!ST)return;
+  if(t.dataset.tab){U.tab=t.dataset.tab;return render()}
+  const act=t.dataset.act,id=t.dataset.id,r=ST.rich.find(x=>x.id===id),me=ST.me.nome;
+  if(act==='aggiorna')return call('boot');
+  if(act==='chiedi')return dlgChiedi(lezioni(me,ST.oggi,piu(ST.oggi,13))[+t.dataset.i]);
+  if(act==='urgenza')return dlgUrg();
+  if(act==='chiudi')return $('#dlg').close();
+  if(act==='invia'){const so=$('#s1').checked?$('#coll').value:'',rs=righe();
+    if($('#s1').checked&&!so)return errore('Scegli il collega, oppure segna che non ce l\'hai.');
+    if(!rs.length)return errore('In queste date non ci sono tue lezioni libere da richieste.');
+    const p={righe:rs.map(l=>({sede:l.sede,data:l.data,ora:l.ora,corso:l.corso})),sost:so,nota:$('#nota').value.trim()};
+    $('#dlg').close();U.tab='b';
+    return call('crea',p).then(s=>{if(s.err)return;const m=ST.rich.filter(x=>x.chi===me).sort((x,y)=>y.id-x.id)[0];U.share=m?m.id:'';render()})}
+  if(act==='urgok'){const l=D.ls[+$('#ulez').value],so=$('#usost').value;
+    if(!l)return errore('Quel giorno l\'istruttore non ha lezioni in questa sede.');
+    if(!so||so===l.chi)return errore('Scegli chi lo sostituisce.');
+    $('#dlg').close();
+    return call('urgenza',{chi:l.chi,data:l.data,ora:l.ora,corso:l.corso,sost:so}).then(s=>{if(s.err)return;const m=ST.rich.filter(x=>x.urg).sort((x,y)=>y.id-x.id)[0];U.share=m?m.id:'';render()})}
+  if(act==='assok'){const so=$('#asost').value;if(!so)return errore('Scegli il collega.');$('#dlg').close();return call('assegna',{id:D.r.id,sost:so,subito:!!t.dataset.subito}).then(()=>{U.share=D.r.id;render()})}
+  if(!r)return;
+  if(act==='gruppo'){U.share=U.share===r.id?'':r.id;return render()}
+  if(act==='assegna'){D={r};return apri('<h2>Assegna sostituto</h2><div>'+fmt(r.data)+' · '+esc(r.ora)+' · '+esc(r.corso)+', al posto di '+esc(r.chi)+'</div><div class="what">Il collega conferma entrando con nome e PIN, oppure il responsabile approva subito.</div><label for="asost">Collega</label>'+coll(r.chi,'asost')+'<p class="err" id="err" hidden></p><div class="acts">'+(tipo()==='R'?'<button class="b pri" data-act="assok" data-subito="1">Assegna e approva subito</button>':'')+'<button class="b" data-act="assok">Assegna, deve confermare</button><button class="b" data-act="chiudi">Chiudi</button></div>')}
+  if(act==='copia'){navigator.clipboard.writeText(msg(r)).then(()=>{t.textContent='Copiato'}).catch(()=>{t.textContent='Copia a mano dal testo qui sopra'});return}
+  if(['conferma','nonposso','propongo','annulla','approva','rifiuta','revoca'].includes(act)){if(act==='approva')U.share=r.id;return call(act,{id:r.id})}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ST&&!$('#dlg').open)call('boot')});
+K?call('boot'):login();
+</script>
+</body>
+</html>
