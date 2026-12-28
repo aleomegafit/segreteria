@@ -104,11 +104,12 @@ function lezioni(chi,da,a,sede){const out=[];if(!da||!a||a<da)return out;
     ST.slots.forEach(s=>{if(s.chi===chi&&s.gg.includes(w)&&(!sede||s.sede===sede))out.push({data:g,sede:s.sede,ora:s.ora,corso:s.corso,sala:s.sala,chi})})}
   return out.sort((x,y)=>(x.data+x.ora).localeCompare(y.data+y.ora))}
 const tipo=()=>ST.me.ruolo[0],sedeMia=()=>tipo()==='I'?null:ST.me.ruolo.slice(2);
-const LAB={CERCA:['Cerca sostituto','warn'],ATTESA:['Aspetta conferma','info'],APPROVARE:['Da approvare','accent'],OK:['Approvata','ok'],NO:['Rifiutata','bad'],ANN:['Annullata','mute']};
-const viva=r=>['CERCA','ATTESA','APPROVARE','OK'].includes(r.stato);
+const LAB={CERCA:['Cerca sostituto','warn'],ATTESA:['Aspetta conferma','info'],APPROVARE:['Da approvare','accent'],OK:['Approvata','ok'],NO:['Rifiutata','bad'],ANN:['Annullata','mute'],SALTA:['Lezione annullata','bad']};
+const viva=r=>['CERCA','ATTESA','APPROVARE','OK','SALTA'].includes(r.stato);
 const trova=l=>ST.rich.find(r=>viva(r)&&r.chi===l.chi&&r.data===l.data&&r.ora===l.ora&&r.sede===l.sede&&r.corso===l.corso);
 const link=r=>location.origin+location.pathname+'?r='+r.id;
 function msg(r){const t=ST.sedi[r.sede]+' · '+fmt(r.data)+' · '+r.ora+'\n'+r.corso+(r.sala?' (sala '+r.sala+')':'');
+  if(r.stato==='SALTA')return 'LEZIONE ANNULLATA\n'+t+'\nIstruttore: '+r.chi+(r.nota?'\n'+r.nota:'')+'\nDeciso da '+r.resp;
   if(r.stato==='OK')return 'SOSTITUZIONE APPROVATA\n'+t+'\n'+r.sost+' al posto di '+r.chi+'\nOk di '+r.resp;
   if(r.stato==='ATTESA')return 'Ciao '+r.sost+', puoi sostituire '+r.chi+'?\n'+t+'\nConferma qui: '+link(r);
   return 'CERCO SOSTITUTO\n'+t+'\nAl posto di '+r.chi+'\nChi può si propone qui: '+link(r)}
@@ -126,8 +127,10 @@ function card(r){const me=ST.me.nome,T=tipo(),mia=sedeMia()===r.sede,[lab,cls]=L
     if(r.stato==='CERCA')a+=b('assegna','Assegna sostituto','pri')+b('gruppo','Manda sul gruppo');
     if(r.stato==='ATTESA')a+=(T==='R'?b('approva','Approva subito','pri'):'')+b('gruppo','Ricorda al collega');
     if(r.stato==='OK')a+=b('gruppo',"Pubblica l'ok sul gruppo",'pri')+(T==='R'?b('revoca','Annulla approvazione'):'');
+    if(r.stato==='SALTA')a+=b('gruppo','Avvisa il gruppo','pri')+(T==='R'?b('revoca','Ripristina la lezione'):'');
+    if(T==='R'&&['CERCA','ATTESA','APPROVARE','OK'].includes(r.stato))a+=b('salta','Annulla la lezione');
   }
-  const chi=r.sost?'<b>'+esc(r.sost)+'</b> al posto di '+esc(r.chi):'Al posto di <b>'+esc(r.chi)+'</b>';
+  const chi=r.stato==='SALTA'?'La lezione di <b>'+esc(r.chi)+'</b> non si tiene':r.sost?'<b>'+esc(r.sost)+'</b> al posto di '+esc(r.chi):'Al posto di <b>'+esc(r.chi)+'</b>';
   const sh=U.share===r.id?'<div class="share"><pre>'+esc(msg(r))+'</pre><div class="acts"><a class="b pri" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg(r))+'">Apri WhatsApp</a>'+b('copia','Copia il messaggio')+'</div></div>':'';
   return '<article class="c" style="--st:var(--'+cls+')"><div class="h"><div><div class="when">'+fmt(r.data)+' · '+esc(r.ora)+'</div><div class="what">'+esc(r.corso)+(r.sala?' · sala '+esc(r.sala):'')+'</div></div><span class="chip">'+esc(ST.sedi[r.sede])+'</span></div>'
     +'<div>'+chi+'</div><div><span class="pill">'+lab+(r.stato==='ATTESA'?' di '+esc(r.sost):'')+(r.urg?' · urgenza':'')+'</span></div>'
@@ -141,15 +144,15 @@ function render(){if(!ST)return;const T=tipo(),me=ST.me.nome,og=ST.oggi,dal=R&&S
   $('#tabs').innerHTML=tab.map(([k,t])=>'<button role="tab" data-tab="'+k+'" aria-selected="'+(U.tab===k)+'">'+t+'</button>').join('');
   let h='';
   if(T!=='I'&&U.tab==='a'){
-    h=(T==='R'?'<div class="acts"><button class="b" data-act="urgenza">Registra un\'urgenza</button></div>':'')
+    h=(T==='R'?'<div class="acts"><button class="b" data-act="urgenza">Registra un\'urgenza</button><button class="b" data-act="saltanew">Annulla una lezione</button></div>':'')
       +blocco('Da approvare',rs.filter(r=>r.stato==='APPROVARE'),'Niente da approvare.')
       +blocco('Senza sostituto',rs.filter(r=>r.stato==='CERCA'),'Nessuna lezione scoperta.')
       +blocco('In attesa del collega',rs.filter(r=>r.stato==='ATTESA'),'Nessuna.')
       +blocco('Chiuse, ultime due settimane',rs.filter(r=>!['APPROVARE','CERCA','ATTESA'].includes(r.stato)).reverse(),'Ancora nessuna.');
   }else if(T!=='I'){
-    const ok=rs.filter(r=>r.stato==='OK');
+    const ok=rs.filter(r=>r.stato==='OK'||r.stato==='SALTA');
     h='<div class="acts"><a class="b" target="_blank" rel="noopener" href="'+esc(ST.foglio||'#')+'">Apri il foglio completo</a></div><div class="tbl"><table><tr><th>Giorno</th><th>Orario</th><th>Lezione</th><th>Trainer di ruolo</th><th>Sostituzione</th></tr>'
-      +(ok.length?ok.map(r=>'<tr><td>'+fmt(r.data)+'</td><td>'+esc(r.ora)+'</td><td>'+esc(r.corso)+'</td><td>'+esc(r.chi)+'</td><td>'+esc(r.sost)+'</td></tr>').join(''):'<tr><td colspan="5">Nessuna sostituzione approvata nelle ultime due settimane.</td></tr>')+'</table></div>';
+      +(ok.length?ok.map(r=>'<tr><td>'+fmt(r.data)+'</td><td>'+esc(r.ora)+'</td><td>'+esc(r.corso)+'</td><td>'+esc(r.chi)+'</td><td>'+(r.stato==='SALTA'?'LEZIONE ANNULLATA':esc(r.sost))+'</td></tr>').join(''):'<tr><td colspan="5">Nessuna sostituzione approvata nelle ultime due settimane.</td></tr>')+'</table></div>';
   }else if(U.tab==='a'){
     const ls=lezioni(me,og,piu(og,13));
     h='<h2 class="sec">Prossimi 14 giorni</h2>'+(ls.length?ls.map((l,i)=>{const r=trova(l);
@@ -177,6 +180,11 @@ function dlgUrg(){const R=sedeMia(),ns=[...new Set(ST.slots.filter(s=>s.sede===R
   +'<label for="uchi">Istruttore assente</label><select id="uchi">'+ns.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
   +'<label for="udata">Giorno</label><input type="date" id="udata" value="'+ST.oggi+'"><label for="ulez">Lezione</label><select id="ulez"></select>'
   +'<label for="usost">Chi lo sostituisce</label>'+coll('','usost')+piede('urgok','Registra come approvata'));aggU()}
+function dlgSalta(){const R=sedeMia(),ns=[...new Set(ST.slots.filter(s=>s.sede===R).map(s=>s.chi))].sort();D={urg:1};
+  apri('<h2>Annulla una lezione</h2><div class="what">Per una lezione che non si tiene e per cui non si cerca un sostituto. Resta scritta nel foglio sostituzioni come lezione annullata.</div>'
+  +'<label for="uchi">Istruttore</label><select id="uchi">'+ns.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
+  +'<label for="udata">Giorno</label><input type="date" id="udata" value="'+ST.oggi+'"><label for="ulez">Lezione</label><select id="ulez"></select>'
+  +'<label for="smot">Motivo</label><textarea id="smot" rows="2" maxlength="200"></textarea>'+piede('saltanok','Annulla la lezione'));aggU()}
 function aggU(){if(!$('#uchi'))return;D.ls=lezioni($('#uchi').value,$('#udata').value,$('#udata').value,sedeMia());
   $('#ulez').innerHTML=D.ls.length?D.ls.map((l,i)=>'<option value="'+i+'">'+esc(l.ora+' · '+l.corso)+'</option>').join(''):'<option value="">Nessuna lezione quel giorno</option>'}
 const errore=t=>{$('#err').textContent=t;$('#err').hidden=false};
@@ -203,6 +211,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   if(act==='aggiorna')return call('boot');
   if(act==='chiedi')return dlgChiedi(lezioni(me,ST.oggi,piu(ST.oggi,13))[+t.dataset.i]);
   if(act==='urgenza')return dlgUrg();
+  if(act==='saltanew')return dlgSalta();
+  if(act==='saltanok'){const l=D.ls[+$('#ulez').value];
+    if(!l)return errore('Quel giorno l\'istruttore non ha lezioni in questa sede.');
+    const mo=$('#smot').value.trim();$('#dlg').close();
+    return call('saltanuova',{chi:l.chi,data:l.data,ora:l.ora,corso:l.corso,nota:mo}).then(s=>{if(s.err)return;const m=ST.rich.filter(x=>x.stato==='SALTA').sort((x,y)=>y.id-x.id)[0];U.share=m?m.id:'';render()})}
+  if(act==='saltaok'){const mo=$('#smot').value.trim(),rr=D.r;$('#dlg').close();return call('salta',{id:rr.id,nota:mo}).then(s=>{if(s.err)return;U.share=rr.id;render()})}
   if(act==='chiudi')return $('#dlg').close();
   if(act==='invia'){const so=$('#s1').checked?$('#coll').value:'',rs=righe();
     if($('#s1').checked&&!so)return errore('Scegli il collega, oppure segna che non ce l\'hai.');
@@ -219,6 +233,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   if(!r)return;
   if(act==='gruppo'){U.share=U.share===r.id?'':r.id;return render()}
   if(act==='assegna'){D={r};return apri('<h2>Assegna sostituto</h2><div>'+fmt(r.data)+' · '+esc(r.ora)+' · '+esc(r.corso)+', al posto di '+esc(r.chi)+'</div><div class="what">Il collega conferma entrando con nome e PIN, oppure il responsabile approva subito.</div><label for="asost">Collega</label>'+coll(r.chi,'asost')+'<p class="err" id="err" hidden></p><div class="acts">'+(tipo()==='R'?'<button class="b pri" data-act="assok" data-subito="1">Assegna e approva subito</button>':'')+'<button class="b" data-act="assok">Assegna, deve confermare</button><button class="b" data-act="chiudi">Chiudi</button></div>')}
+  if(act==='salta'){D={r};return apri('<h2>Annulla la lezione</h2><div>'+fmt(r.data)+' · '+esc(r.ora)+' · '+esc(r.corso)+', di '+esc(r.chi)+'</div><div class="what">La lezione non si tiene e non si cerca più un sostituto. Resta scritta nel foglio sostituzioni come lezione annullata. Ricordati di avvisare il gruppo e i soci prenotati.</div><label for="smot">Motivo</label><textarea id="smot" rows="2" maxlength="200"></textarea>'+piede('saltaok','Annulla la lezione'))}
   if(act==='copia'){navigator.clipboard.writeText(msg(r)).then(()=>{t.textContent='Copiato'}).catch(()=>{t.textContent='Copia a mano dal testo qui sopra'});return}
   if(['conferma','nonposso','propongo','annulla','approva','rifiuta','revoca'].includes(act)){if(act==='approva')U.share=r.id;return call(act,{id:r.id})}
 });
