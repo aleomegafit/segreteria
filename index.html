@@ -531,11 +531,11 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('keydown', mosso);
 
-// ---------- entrata, uscita dopo 10 minuti ----------
-function mosso() { if (!ME) return; clearTimeout(FERMO); FERMO = setTimeout(function () { if (!ME) return; var g = ME; chiama('esci', {}).catch(function () {}); ME = null; D = null; show(); entrata('Sei rimasta ferma più di ' + (g.minutiFermo || 10) + ' minuti: rientra con la password.'); }, ((ME.minutiFermo || 10) * 60000)); }
+// ---------- entrata, uscita dopo 20 minuti ----------
+function mosso() { if (!ME) return; clearTimeout(FERMO); FERMO = setTimeout(function () { if (!ME) return; var g = ME; chiama('esci', {}).catch(function () {}); ME = null; D = null; show(); entrata('Sei rimasta ferma più di ' + (g.minutiFermo || 20) + ' minuti: rientra con la password.'); }, ((ME.minutiFermo || 20) * 60000)); }
 function entrata(messaggio) {
   var d = $('#entra');
-  d.innerHTML = '<h3>Omega Segreteria · ' + esc(NOME_SEDE) + '</h3>' + (messaggio ? '<div class="avviso">' + esc(messaggio) + '</div>' : '') + '<form method="dialog" class="form" style="grid-template-columns:1fr" id="entraF"><label>Chi sei<select class="in" id="entraN"><option value="">Carico i nomi…</option></select></label><label>Password<input class="in" type="password" id="entraP" autocomplete="current-password"></label><div class="err" id="entraE" hidden></div><div class="btns"><button class="b" id="entraB" disabled>Entra</button></div></form><p class="src">Dopo ' + 10 + ' minuti senza uso il pannello si chiude da solo e richiede la password.</p>';
+  d.innerHTML = '<h3>Omega Segreteria · ' + esc(NOME_SEDE) + '</h3>' + (messaggio ? '<div class="avviso">' + esc(messaggio) + '</div>' : '') + '<form method="dialog" class="form" style="grid-template-columns:1fr" id="entraF"><label>Chi sei<select class="in" id="entraN"><option value="">Carico i nomi…</option></select></label><label>Password<input class="in" type="password" id="entraP" autocomplete="current-password"></label><div class="err" id="entraE" hidden></div><div class="btns"><button class="b" id="entraB" disabled>Entra</button></div></form><p class="src">Dopo ' + 20 + ' minuti senza uso il pannello si chiude da solo e richiede la password.</p>';
   if (!d.open) d.showModal();
   chiama('nomi', { sede: SEDE }).then(function (n) { $('#entraN').innerHTML = '<option value="">Scegli il tuo nome</option>' + n.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); $('#entraB').disabled = false; }, function (e) { var x = $('#entraE'); x.hidden = false; x.textContent = e.message; });
   $('#entraF').addEventListener('submit', function (ev) {
