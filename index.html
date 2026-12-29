@@ -259,7 +259,7 @@ function scrivi(azione, dati, messaggio) {
   return chiama(azione, dati).then(function (r) {
     libera(); U.indietro = r && r.annullabile ? Date.now() : 0;
     toast(messaggio + (r && r.file ? ' · scritto in ' + r.file + ' › ' + r.scheda + (r.cella ? ' ' + r.cella : '') : ''));
-    return carica(true);
+    return carica();          // il programma ha già fatto dimenticare il foglio scritto: si rilegge solo quello
   }, function (e) { libera(); if (e.message !== 'scaduta') { toast(e.message); show(); } });
 }
 function puo(k) { return D && D.scritture && D.scritture[k]; }
