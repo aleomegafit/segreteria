@@ -485,6 +485,9 @@ function show() {
   $('#barra').innerHTML = U.indietro && Date.now() - U.indietro < 9 * 60000 ? '<button class="b sm ghost" data-act="annulla">↩ Torna indietro: annulla l\'ultima cosa che hai scritto</button>' : '';
   var dir = MENU_DIR[1].some(function (m) { return m[0] === k; });
   if (!D && !dir) { $('#view').innerHTML = '<div class="sec"><p class="lead">Leggo i file di ' + esc(NOME_SEDE) + '…</p></div>'; return; }
+  // Se si entra (o si rientra dopo la scadenza) già fermi su Persone o Registro, il cambio di maschera non scatta: i dati si chiedono qui.
+  if (ME && ME.direzione && k === 'persone' && !U.pers && !U.attP) caricaPersone();
+  if (ME && ME.direzione && k === 'registro' && !U.reg && !U.attR) caricaRegistro();
   if (k === 'studio' && $('#studioF') && $('#studioF').getAttribute('data-src') === studioSrc()) return;   // non ricaricare lo Studio mentre ci si lavora
   try { $('#view').innerHTML = V[k](); } catch (e) { $('#view').innerHTML = '<div class="sec"><div class="err">Questa maschera non riesce a mostrarsi: ' + esc(e.message) + '</div></div>'; }
 }
@@ -493,8 +496,8 @@ window.addEventListener('hashchange', function () {
   if (k === 'registro' && ME && ME.direzione) caricaRegistro(); if (k === 'persone' && ME && ME.direzione) { U.codice = null; caricaPersone(); }
   if (ME && D && Date.now() - ULTIMO > 120000) carica(); show();
 });
-function caricaRegistro() { U.reg = null; chiama(U.regT === 'uso' ? 'registro' : 'tecnico', { giorno: U.regG || oggi() }).then(function (r) { U.reg = r; show(); }, function (e) { toast(e.message); }); }
-function caricaPersone() { U.pers = null; chiama('persone', {}).then(function (r) { U.pers = r; show(); }, function (e) { toast(e.message); }); }
+function caricaRegistro() { U.reg = null; U.attR = true; chiama(U.regT === 'uso' ? 'registro' : 'tecnico', { giorno: U.regG || oggi() }).then(function (r) { U.reg = r; U.attR = false; show(); }, function (e) { U.attR = false; if (e.message !== 'scaduta') toast(e.message); }); }
+function caricaPersone() { U.pers = null; U.attP = true; chiama('persone', {}).then(function (r) { U.pers = r; U.attP = false; show(); }, function (e) { U.attP = false; if (e.message !== 'scaduta') toast(e.message); }); }
 
 // ---------- azioni ----------
 function numero(s) { s = String(s == null ? '' : s).trim(); if (s === '') return ''; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); return isNaN(+s) ? NaN : +s; }
