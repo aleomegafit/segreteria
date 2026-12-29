@@ -40,6 +40,8 @@ select,input[type=date],textarea{background:var(--card);border:1px solid var(--l
 #lpin{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;font-size:20px;letter-spacing:.3em;width:9em}
 .c label{font-weight:600}
 #avviso{background:var(--card);border:1.5px solid var(--bad);color:var(--bad);border-radius:10px;padding:10px 12px;font-weight:600;margin:0}
+#bravo{background:var(--card);border:1.5px solid var(--ok);color:var(--ok);border-radius:10px;padding:10px 12px;font-weight:600;margin:0}
+.car{color:var(--ok);font-weight:600}
 </style>
 <header class="top"><div class="in">
   <div><h1>Sostituzioni</h1><p>Omega Fitness Club · <span id="chi">…</span></p></div>
@@ -77,10 +79,14 @@ dialog::backdrop{background:rgba(10,20,26,.6)}
 fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:8px}
 legend{font-weight:600;padding:0 6px}
 .f label{display:flex;gap:8px;align-items:center;min-height:36px;flex-wrap:wrap}
-.f textarea{width:100%}.err{color:var(--bad);font-weight:600;margin:0}
+.f textarea{width:100%}
+.lez{display:flex;flex-direction:column;gap:4px;max-height:250px;overflow:auto}
+.f .lz{align-items:flex-start;flex-wrap:nowrap;font-weight:400}.lz input{width:22px;height:22px;flex:none;margin:1px 0 0}.lz i{color:var(--soft)}
+.b.sm{min-height:36px;padding:4px 12px;font-size:14px}.err{color:var(--bad);font-weight:600;margin:0}
 </style>
 <main class="wrap">
   <p id="avviso" hidden></p>
+  <p id="bravo" hidden></p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="vista" class="list"><p class="empty">Carico…</p></div>
 </main>
@@ -103,105 +109,117 @@ function lezioni(chi,da,a,sede){const out=[];if(!da||!a||a<da)return out;
   for(let g=da,i=0;g<=a&&i<90;g=piu(g,1),i++){const w=GG[dt(g).getDay()];
     ST.slots.forEach(s=>{if(s.chi===chi&&s.gg.includes(w)&&(!sede||s.sede===sede))out.push({data:g,sede:s.sede,ora:s.ora,corso:s.corso,sala:s.sala,chi})})}
   return out.sort((x,y)=>(x.data+x.ora).localeCompare(y.data+y.ora))}
-const tipo=()=>ST.me.ruolo[0],sedeMia=()=>tipo()==='I'?null:ST.me.ruolo.slice(2);
+const DIR=()=>ST.me.ruolo==='D',tipo=()=>DIR()?'R':ST.me.ruolo[0],sedeMia=()=>(tipo()==='I'||DIR())?null:ST.me.ruolo.slice(2);
 const LAB={CERCA:['Cerca sostituto','warn'],ATTESA:['Aspetta conferma','info'],APPROVARE:['Da approvare','accent'],OK:['Approvata','ok'],NO:['Rifiutata','bad'],ANN:['Annullata','mute'],SALTA:['Lezione annullata','bad']};
 const viva=r=>['CERCA','ATTESA','APPROVARE','OK','SALTA'].includes(r.stato);
 const trova=l=>ST.rich.find(r=>viva(r)&&r.chi===l.chi&&r.data===l.data&&r.ora===l.ora&&r.sede===l.sede&&r.corso===l.corso);
-const link=r=>location.origin+location.pathname+'?r='+r.id;
+const link=r=>location.origin+location.pathname+'?r='+r;
+const riga=r=>ST.sedi[r.sede]+' · '+fmt(r.data)+' · '+r.ora+' · '+r.corso+(r.sala?' (sala '+r.sala+')':'');
+const fratelli=r=>(r.gruppo&&(r.stato==='CERCA'||r.stato==='ATTESA'))?ST.rich.filter(x=>x.gruppo===r.gruppo&&x.stato===r.stato&&x.chi===r.chi&&x.sost===r.sost).sort(ord):[r];
 function msg(r){const t=ST.sedi[r.sede]+' · '+fmt(r.data)+' · '+r.ora+'\n'+r.corso+(r.sala?' (sala '+r.sala+')':'');
   if(r.stato==='SALTA')return 'LEZIONE ANNULLATA\n'+t+'\nIstruttore: '+r.chi+(r.nota?'\n'+r.nota:'')+'\nDeciso da '+r.resp;
   if(r.stato==='OK')return 'SOSTITUZIONE APPROVATA\n'+t+'\n'+r.sost+' al posto di '+r.chi+'\nOk di '+r.resp;
-  if(r.stato==='ATTESA')return 'Ciao '+r.sost+', puoi sostituire '+r.chi+'?\n'+t+'\nConferma qui: '+link(r);
-  return 'CERCO SOSTITUTO\n'+t+'\nAl posto di '+r.chi+'\nChi può si propone qui: '+link(r)}
-function card(r){const me=ST.me.nome,T=tipo(),mia=sedeMia()===r.sede,[lab,cls]=LAB[r.stato]||[r.stato,'mute'];
+  const f=fratelli(r),el=f.map(x=>'- '+riga(x)).join('\n');
+  if(r.stato==='ATTESA')return f.length>1?'Ciao '+r.sost+', puoi sostituire '+r.chi+' in queste lezioni?\n'+el+'\nConferma qui, anche solo alcune: '+link('g'+r.gruppo):'Ciao '+r.sost+', puoi sostituire '+r.chi+'?\n'+t+'\nConferma qui: '+link(r.id);
+  return f.length>1?'CERCO SOSTITUTO\nAl posto di '+r.chi+'\n'+el+'\nChi può si propone qui, anche solo per alcune: '+link('g'+r.gruppo):'CERCO SOSTITUTO\n'+t+'\nAl posto di '+r.chi+'\nChi può si propone qui: '+link(r.id)}
+function card(r){const me=ST.me.nome,T=tipo(),mia=DIR()||sedeMia()===r.sede,[lab,cls]=LAB[r.stato]||[r.stato,'mute'],nf=fratelli(r).length,tutte=nf>1?' ('+nf+' lezioni)':'';
   const b=(act,t,c)=>'<button class="b '+(c||'')+'" data-act="'+act+'" data-id="'+esc(r.id)+'">'+t+'</button>';
   let a='';
   if(T==='I'){
     if(r.stato==='ATTESA'&&r.sost===me)a+=b('conferma','Confermo, ci sono','pri')+b('nonposso','Non posso');
-    if(r.stato==='CERCA'&&r.chi!==me)a+=b('propongo','Mi propongo','pri');
-    if(r.chi===me&&r.stato==='CERCA')a+=b('gruppo','Manda sul gruppo','pri');
-    if(r.chi===me&&r.stato==='ATTESA')a+=b('gruppo','Avvisa il collega','pri');
+    if(r.stato==='CERCA'&&r.chi!==me)a+=r.io?b('ritiro','Ritiro la disponibilità'):b('propongo','Mi propongo','pri');
+    if(r.chi===me&&r.stato==='CERCA')a+=b('gruppo','Manda sul gruppo'+tutte,'pri');
+    if(r.chi===me&&r.stato==='ATTESA')a+=b('gruppo','Avvisa il collega'+tutte,'pri');
     if(r.chi===me&&['CERCA','ATTESA','APPROVARE'].includes(r.stato))a+=b('annulla','Annulla richiesta');
   }else if(mia){
     if(r.stato==='APPROVARE'&&T==='R')a+=b('approva','Approva','pri')+b('rifiuta','Rifiuta');
-    if(r.stato==='CERCA')a+=b('assegna','Assegna sostituto','pri')+b('gruppo','Manda sul gruppo');
+    if(r.stato==='CERCA')a+=(r.cand||[]).map(n=>'<button class="b pri" data-act="scegli" data-id="'+esc(r.id)+'" data-sost="'+esc(n)+'">Scegli '+esc(n)+'</button>').join('')+b('assegna',r.cand?'Assegna un altro':'Assegna sostituto',r.cand?'':'pri')+b('gruppo','Manda sul gruppo'+tutte);
     if(r.stato==='ATTESA')a+=(T==='R'?b('approva','Approva subito','pri'):'')+b('gruppo','Ricorda al collega');
     if(r.stato==='OK')a+=b('gruppo',"Pubblica l'ok sul gruppo",'pri')+(T==='R'?b('revoca','Annulla approvazione'):'');
     if(r.stato==='SALTA')a+=b('gruppo','Avvisa il gruppo','pri')+(T==='R'?b('revoca','Ripristina la lezione'):'');
     if(T==='R'&&['CERCA','ATTESA','APPROVARE','OK'].includes(r.stato))a+=b('salta','Annulla la lezione');
   }
+  const car=r.io?'Grazie per esserti proposto! Il responsabile sceglie a breve e ti aggiorniamo qui.':r.scelto?'Sei stato scelto: grazie, contiamo su di te!':r.grazie?'Grazie per esserti proposto. Questa volta la lezione è andata a un collega, ma la tua disponibilità conta.':(T==='I'&&r.chi===me&&r.prop)?'Buone notizie: c\'è chi si è proposto. Il responsabile sceglie a breve.':(T==='I'&&r.chi===me&&r.stato==='OK')?'Tutto a posto, sei coperto.':(T==='I'&&r.sost===me&&r.stato==='APPROVARE')?'Grazie per la conferma! Manca solo l\'ok del responsabile.':'';
   const chi=r.stato==='SALTA'?'La lezione di <b>'+esc(r.chi)+'</b> non si tiene':r.sost?'<b>'+esc(r.sost)+'</b> al posto di '+esc(r.chi):'Al posto di <b>'+esc(r.chi)+'</b>';
   const sh=U.share===r.id?'<div class="share"><pre>'+esc(msg(r))+'</pre><div class="acts"><a class="b pri" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg(r))+'">Apri WhatsApp</a>'+b('copia','Copia il messaggio')+'</div></div>':'';
   return '<article class="c" style="--st:var(--'+cls+')"><div class="h"><div><div class="when">'+fmt(r.data)+' · '+esc(r.ora)+'</div><div class="what">'+esc(r.corso)+(r.sala?' · sala '+esc(r.sala):'')+'</div></div><span class="chip">'+esc(ST.sedi[r.sede])+'</span></div>'
-    +'<div>'+chi+'</div><div><span class="pill">'+lab+(r.stato==='ATTESA'?' di '+esc(r.sost):'')+(r.urg?' · urgenza':'')+'</span></div>'
-    +(r.nota?'<div class="what">Nota: '+esc(r.nota)+'</div>':'')+(a?'<div class="acts">'+a+'</div>':'')+sh+'</article>'}
+    +'<div>'+chi+'</div><div><span class="pill">'+(r.io?'Ti sei proposto':r.cand?(r.cand.length===1?'1 candidato':r.cand.length+' candidati')+': scegli':r.prop?'C\'è chi si è proposto':lab)+(r.stato==='ATTESA'?' di '+esc(r.sost):'')+(r.urg?' · urgenza':'')+'</span></div>'
+    +(car?'<div class="car">'+car+'</div>':'')+(r.nota?'<div class="what">Nota: '+esc(r.nota)+'</div>':'')+(a?'<div class="acts">'+a+'</div>':'')+sh+'</article>'}
 const blocco=(t,rs,vuoto)=>'<h2 class="sec">'+t+'</h2>'+(rs.length?rs.map(card).join(''):'<p class="empty">'+vuoto+'</p>');
 const ord=(x,y)=>(x.data+x.ora).localeCompare(y.data+y.ora);
-function render(){if(!ST)return;const T=tipo(),me=ST.me.nome,og=ST.oggi,dal=R&&ST.rich.find(r=>r.id===R),rs=ST.rich.filter(r=>r!==dal).sort(ord);
+function render(){if(!ST)return;const T=tipo(),me=ST.me.nome,og=ST.oggi,dal=!R?[]:R[0]==='g'?ST.rich.filter(r=>r.gruppo===R.slice(1)).sort(ord):ST.rich.filter(r=>r.id===R),rs=ST.rich.filter(r=>!dal.includes(r)).sort(ord);
   $('#chi').textContent=me;
-  const tocca=T==='I'?rs.filter(r=>r.data>=og&&((r.stato==='ATTESA'&&r.sost===me)||(r.stato==='CERCA'&&r.chi!==me))):rs.filter(r=>r.stato==='APPROVARE'||r.stato==='CERCA');
+  const tocca=T==='I'?rs.filter(r=>r.data>=og&&((r.stato==='ATTESA'&&r.sost===me)||(r.stato==='CERCA'&&r.chi!==me&&!r.io))):rs.filter(r=>r.stato==='APPROVARE'||r.stato==='CERCA');
   const tab=T==='I'?[['a','Le mie lezioni'],['b','Richieste ('+tocca.length+')']]:[['a','Da gestire ('+tocca.length+')'],['b','Foglio sostituzioni']];
   $('#tabs').innerHTML=tab.map(([k,t])=>'<button role="tab" data-tab="'+k+'" aria-selected="'+(U.tab===k)+'">'+t+'</button>').join('');
   let h='';
   if(T!=='I'&&U.tab==='a'){
     h=(T==='R'?'<div class="acts"><button class="b" data-act="urgenza">Registra un\'urgenza</button><button class="b" data-act="saltanew">Annulla una lezione</button></div>':'')
       +blocco('Da approvare',rs.filter(r=>r.stato==='APPROVARE'),'Niente da approvare.')
-      +blocco('Senza sostituto',rs.filter(r=>r.stato==='CERCA'),'Nessuna lezione scoperta.')
+      +(rs.some(r=>r.stato==='CERCA'&&r.prop)?blocco(T==='R'?'Candidati da scegliere':'Con candidati, sceglie il responsabile',rs.filter(r=>r.stato==='CERCA'&&r.prop),''):'')
+      +blocco('Senza sostituto',rs.filter(r=>r.stato==='CERCA'&&!r.prop),'Nessuna lezione scoperta.')
       +blocco('In attesa del collega',rs.filter(r=>r.stato==='ATTESA'),'Nessuna.')
       +blocco('Chiuse, ultime due settimane',rs.filter(r=>!['APPROVARE','CERCA','ATTESA'].includes(r.stato)).reverse(),'Ancora nessuna.');
   }else if(T!=='I'){
     const ok=rs.filter(r=>r.stato==='OK'||r.stato==='SALTA');
-    h='<div class="acts"><a class="b" target="_blank" rel="noopener" href="'+esc(ST.foglio||'#')+'">Apri il foglio completo</a></div><div class="tbl"><table><tr><th>Giorno</th><th>Orario</th><th>Lezione</th><th>Trainer di ruolo</th><th>Sostituzione</th></tr>'
+    h='<div class="acts">'+(ST.fogli?Object.keys(ST.fogli).map(k=>'<a class="b" target="_blank" rel="noopener" href="'+esc(ST.fogli[k])+'">Foglio '+esc(ST.sedi[k])+'</a>').join(''):'<a class="b" target="_blank" rel="noopener" href="'+esc(ST.foglio||'#')+'">Apri il foglio completo</a>')+'</div><div class="tbl"><table><tr><th>Giorno</th><th>Orario</th><th>Lezione</th><th>Trainer di ruolo</th><th>Sostituzione</th></tr>'
       +(ok.length?ok.map(r=>'<tr><td>'+fmt(r.data)+'</td><td>'+esc(r.ora)+'</td><td>'+esc(r.corso)+'</td><td>'+esc(r.chi)+'</td><td>'+(r.stato==='SALTA'?'LEZIONE ANNULLATA':esc(r.sost))+'</td></tr>').join(''):'<tr><td colspan="5">Nessuna sostituzione approvata nelle ultime due settimane.</td></tr>')+'</table></div>';
   }else if(U.tab==='a'){
     const ls=lezioni(me,og,piu(og,13));
-    h='<h2 class="sec">Prossimi 14 giorni</h2>'+(ls.length?ls.map((l,i)=>{const r=trova(l);
+    h='<div class="acts"><button class="b" data-act="altredate">Chiedi per altre date</button></div><h2 class="sec">Prossimi 14 giorni</h2>'+(ls.length?ls.map((l,i)=>{const r=trova(l);
       return '<article class="c" style="--st:var(--'+(r?LAB[r.stato][1]:'line')+')"><div class="h"><div><div class="when">'+fmt(l.data)+' · '+esc(l.ora)+'</div><div class="what">'+esc(l.corso)+(l.sala?' · sala '+esc(l.sala):'')+'</div></div><span class="chip">'+esc(ST.sedi[l.sede])+'</span></div>'
         +(r?'<div><span class="pill">'+LAB[r.stato][0]+(r.sost?' · '+esc(r.sost):'')+'</span></div>':'<div class="acts"><button class="b" data-act="chiedi" data-i="'+i+'">Chiedi sostituzione</button></div>')+'</article>'}).join(''):'<p class="empty">Nessuna lezione a palinsesto con il tuo nome. Se non torna, dillo al responsabile.</p>');
   }else{
     h=blocco('Tocca a te',tocca,'Nessuno ti ha chiesto niente.')+blocco('Le tue richieste',rs.filter(r=>r.chi===me&&r.data>=og),'Non hai richieste aperte.')
+      +(rs.some(r=>(r.io||r.grazie)&&r.data>=og)?blocco('Ti sei proposto',rs.filter(r=>(r.io||r.grazie)&&r.data>=og),''):'')
       +blocco('Dove sostituisci',rs.filter(r=>r.sost===me&&r.stato!=='ATTESA'&&r.data>=og),'Nessuna.');
   }
-  $('#vista').innerHTML=(dal?blocco('Dal gruppo',[dal],''):R&&!U.chiusa?'<p class="empty">La richiesta del link non è tra quelle che puoi vedere, o è vecchia.</p>':'')+h}
+  $('#vista').innerHTML=(dal.length?blocco('Dal gruppo',dal,''):R&&!U.chiusa?'<p class="empty">La richiesta del link non è tra quelle che puoi vedere, o è vecchia.</p>':'')+h}
 const coll=(escl,id)=>'<select id="'+id+'"><option value="">Scegli il collega</option>'+ST.nomi.filter(n=>n!==escl).map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>';
 const piede=(act,t)=>'<p class="err" id="err" hidden></p><div class="acts"><button class="b pri" data-act="'+act+'">'+t+'</button><button class="b" data-act="chiudi">Chiudi</button></div>';
 function apri(h){$('#dbody').innerHTML=h;$('#dlg').showModal()}
-function dlgChiedi(l){D={l};
-  apri('<h2>Chiedi sostituzione</h2><div><b>'+esc(ST.sedi[l.sede])+'</b> · '+fmt(l.data)+' · '+esc(l.ora)+' · '+esc(l.corso)+'</div>'
-  +'<fieldset><legend>Quanto</legend><label><input type="radio" name="tipo" id="t1" checked> Solo questa lezione</label><label><input type="radio" name="tipo" id="t2"> Un periodo, tutte le mie lezioni</label>'
-  +'<div id="per" hidden><label for="dal">Dal <input type="date" id="dal" value="'+l.data+'"></label><label for="al">Al <input type="date" id="al" value="'+piu(l.data,6)+'"></label><div class="what" id="conta"></div></div></fieldset>'
-  +'<fieldset><legend>Sostituto</legend><label><input type="radio" name="so" id="s1" checked> Ho già un collega</label>'+coll(l.chi,'coll')+'<label><input type="radio" name="so" id="s2"> Non ce l\'ho, va sul gruppo</label></fieldset>'
+const kk=l=>l.sede+'|'+l.data+'|'+l.ora+'|'+l.corso;
+function dlgChiedi(l){D={l,sel:{},rng:''};if(l)D.sel[kk(l)]=1;const d=l?l.data:'';
+  apri('<h2>Chiedi sostituzione</h2><div class="what">Scegli le date e lascia la spunta solo sulle lezioni in cui devi essere sostituito.</div>'
+  +'<fieldset><legend>Quando</legend><div class="acts"><label for="dal">Dal <input type="date" id="dal" min="'+ST.oggi+'" value="'+d+'"></label><label for="al">Al <input type="date" id="al" min="'+ST.oggi+'" value="'+d+'"></label></div>'
+  +'<div id="lez" class="lez"></div><div class="acts"><button class="b sm" data-act="seltutte">Tutte</button><button class="b sm" data-act="selnessuna">Nessuna</button></div><div class="what" id="conta"></div></fieldset>'
+  +'<fieldset><legend>Sostituto</legend><label><input type="radio" name="so" id="s1" checked> Ho già un collega</label>'+coll(ST.me.nome,'coll')+'<label><input type="radio" name="so" id="s2"> Non ce l\'ho, va sul gruppo</label><div class="what">Chi ti copre può accettare anche solo alcune lezioni: le altre restano da coprire.</div></fieldset>'
   +'<label for="nota">Nota</label><textarea id="nota" rows="2" maxlength="200"></textarea>'+piede('invia','Invia richiesta'));agg()}
-function righe(){const l=D.l;return $('#t2').checked?lezioni(l.chi,$('#dal').value<ST.oggi?ST.oggi:$('#dal').value,$('#al').value).filter(x=>!trova(x)):[l]}
-function agg(){if(!$('#t1'))return;const p=$('#t2').checked;$('#per').hidden=!p;$('#coll').hidden=$('#s2').checked;
-  if(p){const n=righe();$('#conta').textContent=n.length?'Prende '+n.length+' lezioni: '+n.map(x=>fmt(x.data)+' '+x.ora).join(', '):'Nessuna lezione in queste date.'}}
-function dlgUrg(){const R=sedeMia(),ns=[...new Set(ST.slots.filter(s=>s.sede===R).map(s=>s.chi))].sort();D={urg:1};
+function periodo(){let a=$('#dal').value,b=$('#al').value;if(a&&a<ST.oggi)a=ST.oggi;if(a&&(!b||b<a))b=a;return a?lezioni(ST.me.nome,a,b):[]}
+function righe(){return periodo().filter(x=>!trova(x)&&D.sel[kk(x)])}
+function agg(){if(!$('#lez')||!D||!D.sel)return;$('#coll').hidden=$('#s2').checked;const ls=periodo(),rng=$('#dal').value+'/'+$('#al').value;
+  if(D.rng&&rng!==D.rng)ls.forEach(x=>{D.sel[kk(x)]=1});D.rng=rng;
+  $('#lez').innerHTML=ls.length?ls.map(x=>{const r=trova(x);return '<label class="lz"><input type="checkbox" data-k="'+esc(kk(x))+'"'+(r?' disabled':D.sel[kk(x)]?' checked':'')+'> <span><b>'+fmt(x.data)+' · '+esc(x.ora)+'</b> '+esc(x.corso)+' · '+esc(ST.sedi[x.sede])+(r?' <i>già richiesta</i>':'')+'</span></label>'}).join(''):'<p class="empty">'+($('#dal').value?'Nessuna tua lezione in queste date.':'Scegli le date dal calendario.')+'</p>';
+  const n=righe().length;$('#conta').textContent=n?(n===1?'1 lezione selezionata':n+' lezioni selezionate'):''}
+function dlgUrg(){const R=sedeMia(),ns=[...new Set(ST.slots.filter(s=>!R||s.sede===R).map(s=>s.chi))].sort();D={urg:1};
   apri('<h2>Registra un\'urgenza</h2><div class="what">Per le sostituzioni arrivate direttamente a te. Entra già approvata.</div>'
   +'<label for="uchi">Istruttore assente</label><select id="uchi">'+ns.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
   +'<label for="udata">Giorno</label><input type="date" id="udata" value="'+ST.oggi+'"><label for="ulez">Lezione</label><select id="ulez"></select>'
   +'<label for="usost">Chi lo sostituisce</label>'+coll('','usost')+piede('urgok','Registra come approvata'));aggU()}
-function dlgSalta(){const R=sedeMia(),ns=[...new Set(ST.slots.filter(s=>s.sede===R).map(s=>s.chi))].sort();D={urg:1};
+function dlgSalta(){const R=sedeMia(),ns=[...new Set(ST.slots.filter(s=>!R||s.sede===R).map(s=>s.chi))].sort();D={urg:1};
   apri('<h2>Annulla una lezione</h2><div class="what">Per una lezione che non si tiene e per cui non si cerca un sostituto. Resta scritta nel foglio sostituzioni come lezione annullata.</div>'
   +'<label for="uchi">Istruttore</label><select id="uchi">'+ns.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
   +'<label for="udata">Giorno</label><input type="date" id="udata" value="'+ST.oggi+'"><label for="ulez">Lezione</label><select id="ulez"></select>'
   +'<label for="smot">Motivo</label><textarea id="smot" rows="2" maxlength="200"></textarea>'+piede('saltanok','Annulla la lezione'));aggU()}
 function aggU(){if(!$('#uchi'))return;D.ls=lezioni($('#uchi').value,$('#udata').value,$('#udata').value,sedeMia());
-  $('#ulez').innerHTML=D.ls.length?D.ls.map((l,i)=>'<option value="'+i+'">'+esc(l.ora+' · '+l.corso)+'</option>').join(''):'<option value="">Nessuna lezione quel giorno</option>'}
+  $('#ulez').innerHTML=D.ls.length?D.ls.map((l,i)=>'<option value="'+i+'">'+esc(l.ora+' · '+l.corso+(DIR()?' · '+ST.sedi[l.sede]:''))+'</option>').join(''):'<option value="">Nessuna lezione quel giorno</option>'}
 const errore=t=>{$('#err').textContent=t;$('#err').hidden=false};
 function avviso(t){$('#avviso').textContent=t||'';$('#avviso').hidden=!t}
+function bravo(t){$('#bravo').textContent=t||'';$('#bravo').hidden=!t}
+const GRAZIE={propongo:'Grazie per esserti proposto! A breve verrai aggiornato.',ritiro:'Disponibilità ritirata. Grazie per averci avvisato.',conferma:'Grazie per la conferma! Manca solo l\'ok del responsabile.',nonposso:'Grazie per avercelo detto subito: cerchiamo un altro collega.',annulla:'Richiesta annullata: la lezione resta tua.',crea:'Richiesta inviata, grazie. Ora manda il messaggio che trovi qui sotto.'};
 function rpc(act,p){document.body.classList.add('busy');
   return new Promise(res=>{const ko=()=>res({err:'Connessione persa. Riprova.'});
     if(window.google&&google.script)google.script.run.withSuccessHandler(res).withFailureHandler(ko).api(K,act,p||null);
     else fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:K,act:act,p:p||null})}).then(r=>r.json()).then(res).catch(ko)})
   .then(s=>{document.body.classList.remove('busy');return s||{}})}
-function call(act,p){return rpc(act,p).then(s=>{if(s.k)salvaK(s.k);
+function call(act,p){bravo('');return rpc(act,p).then(s=>{if(s.k)salvaK(s.k);
   if(s.me){ST=s;if(R&&!U.visto){U.visto=1;if(tipo()==='I')U.tab='b'}}
   if(s.fuori){salvaK('');login();return s}
-  avviso(s.err);render();return s})}
+  avviso(s.err);if(!s.err&&!s.fuori&&GRAZIE[act])bravo(GRAZIE[act]);render();return s})}
 function login(){ST=null;$('#tabs').innerHTML='';$('#chi').textContent='accesso';$('#vista').innerHTML='<p class="empty">Carico…</p>';
   rpc('nomi').then(s=>{avviso(s.err);$('#vista').innerHTML='<div class="c"><h2 class="sec">Entra</h2><label for="lnome">Chi sei</label><select id="lnome"><option value="">Scegli il tuo nome</option>'+(s.nomi||[]).map(n=>'<option>'+esc(n)+'</option>').join('')
     +'</select><label for="lpin">Il tuo PIN</label><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="6"><div class="acts"><button class="b pri" data-act="entra">Entra</button></div><div class="what">Questo telefono ti ricorda finché può. Se te lo richiede, rimetti il PIN.</div></div>'})}
-document.addEventListener('change',e=>{agg();if(['uchi','udata'].includes(e.target.id))aggU()});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k&&D&&D.sel)D.sel[e.target.dataset.k]=e.target.checked?1:0;agg();if(['uchi','udata'].includes(e.target.id))aggU()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
   if(t.dataset.act==='entra'){const n=$('#lnome').value,p=$('#lpin').value.trim();if(!n||!p)return avviso('Scegli il nome e scrivi il PIN.');return call('entra',{nome:n,pin:p})}
   if(t.dataset.act==='esci'){salvaK('');return login()}
@@ -215,27 +233,30 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   if(act==='saltanok'){const l=D.ls[+$('#ulez').value];
     if(!l)return errore('Quel giorno l\'istruttore non ha lezioni in questa sede.');
     const mo=$('#smot').value.trim();$('#dlg').close();
-    return call('saltanuova',{chi:l.chi,data:l.data,ora:l.ora,corso:l.corso,nota:mo}).then(s=>{if(s.err)return;const m=ST.rich.filter(x=>x.stato==='SALTA').sort((x,y)=>y.id-x.id)[0];U.share=m?m.id:'';render()})}
+    return call('saltanuova',{sede:l.sede,chi:l.chi,data:l.data,ora:l.ora,corso:l.corso,nota:mo}).then(s=>{if(s.err)return;const m=ST.rich.filter(x=>x.stato==='SALTA').sort((x,y)=>y.id-x.id)[0];U.share=m?m.id:'';render()})}
   if(act==='saltaok'){const mo=$('#smot').value.trim(),rr=D.r;$('#dlg').close();return call('salta',{id:rr.id,nota:mo}).then(s=>{if(s.err)return;U.share=rr.id;render()})}
   if(act==='chiudi')return $('#dlg').close();
+  if(act==='altredate')return dlgChiedi(null);
+  if(act==='seltutte'||act==='selnessuna'){periodo().forEach(x=>{if(!trova(x))D.sel[kk(x)]=act==='seltutte'?1:0});return agg()}
   if(act==='invia'){const so=$('#s1').checked?$('#coll').value:'',rs=righe();
     if($('#s1').checked&&!so)return errore('Scegli il collega, oppure segna che non ce l\'hai.');
-    if(!rs.length)return errore('In queste date non ci sono tue lezioni libere da richieste.');
+    if(!rs.length)return errore('Spunta almeno una lezione.');
     const p={righe:rs.map(l=>({sede:l.sede,data:l.data,ora:l.ora,corso:l.corso})),sost:so,nota:$('#nota').value.trim()};
     $('#dlg').close();U.tab='b';
-    return call('crea',p).then(s=>{if(s.err)return;const m=ST.rich.filter(x=>x.chi===me).sort((x,y)=>y.id-x.id)[0];U.share=m?m.id:'';render()})}
+    return call('crea',p).then(s=>{if(s.err)return;const mx=ST.rich.filter(x=>x.chi===me).sort((x,y)=>y.id-x.id)[0],m=mx&&mx.gruppo?ST.rich.filter(x=>x.gruppo===mx.gruppo).sort(ord)[0]:mx;U.share=m?m.id:'';render()})}
   if(act==='urgok'){const l=D.ls[+$('#ulez').value],so=$('#usost').value;
     if(!l)return errore('Quel giorno l\'istruttore non ha lezioni in questa sede.');
     if(!so||so===l.chi)return errore('Scegli chi lo sostituisce.');
     $('#dlg').close();
-    return call('urgenza',{chi:l.chi,data:l.data,ora:l.ora,corso:l.corso,sost:so}).then(s=>{if(s.err)return;const m=ST.rich.filter(x=>x.urg).sort((x,y)=>y.id-x.id)[0];U.share=m?m.id:'';render()})}
+    return call('urgenza',{sede:l.sede,chi:l.chi,data:l.data,ora:l.ora,corso:l.corso,sost:so}).then(s=>{if(s.err)return;const m=ST.rich.filter(x=>x.urg).sort((x,y)=>y.id-x.id)[0];U.share=m?m.id:'';render()})}
   if(act==='assok'){const so=$('#asost').value;if(!so)return errore('Scegli il collega.');$('#dlg').close();return call('assegna',{id:D.r.id,sost:so,subito:!!t.dataset.subito}).then(()=>{U.share=D.r.id;render()})}
   if(!r)return;
   if(act==='gruppo'){U.share=U.share===r.id?'':r.id;return render()}
   if(act==='assegna'){D={r};return apri('<h2>Assegna sostituto</h2><div>'+fmt(r.data)+' · '+esc(r.ora)+' · '+esc(r.corso)+', al posto di '+esc(r.chi)+'</div><div class="what">Il collega conferma entrando con nome e PIN, oppure il responsabile approva subito.</div><label for="asost">Collega</label>'+coll(r.chi,'asost')+'<p class="err" id="err" hidden></p><div class="acts">'+(tipo()==='R'?'<button class="b pri" data-act="assok" data-subito="1">Assegna e approva subito</button>':'')+'<button class="b" data-act="assok">Assegna, deve confermare</button><button class="b" data-act="chiudi">Chiudi</button></div>')}
   if(act==='salta'){D={r};return apri('<h2>Annulla la lezione</h2><div>'+fmt(r.data)+' · '+esc(r.ora)+' · '+esc(r.corso)+', di '+esc(r.chi)+'</div><div class="what">La lezione non si tiene e non si cerca più un sostituto. Resta scritta nel foglio sostituzioni come lezione annullata. Ricordati di avvisare il gruppo e i soci prenotati.</div><label for="smot">Motivo</label><textarea id="smot" rows="2" maxlength="200"></textarea>'+piede('saltaok','Annulla la lezione'))}
   if(act==='copia'){navigator.clipboard.writeText(msg(r)).then(()=>{t.textContent='Copiato'}).catch(()=>{t.textContent='Copia a mano dal testo qui sopra'});return}
-  if(['conferma','nonposso','propongo','annulla','approva','rifiuta','revoca'].includes(act)){if(act==='approva')U.share=r.id;return call(act,{id:r.id})}
+  if(act==='scegli'){U.share=r.id;return call('scegli',{id:r.id,sost:t.dataset.sost})}
+  if(['conferma','nonposso','propongo','ritiro','annulla','approva','rifiuta','revoca'].includes(act)){if(act==='approva')U.share=r.id;return call(act,{id:r.id})}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ST&&!$('#dlg').open)call('boot')});
 K?call('boot'):login();
